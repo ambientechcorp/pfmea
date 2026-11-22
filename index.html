@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#f5f5f7">
+<title>PFMEA Suite</title>
+<style>
+:root{--bg:#f5f5f7;--card:rgba(255,255,255,.86);--ink:#1d1d1f;--ink2:#6e6e73;--blue:#0a84ff;--line:rgba(0,0,0,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(1200px 600px at 10% -10%,#dbeafe 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#ede9fe 0,transparent 55%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,sans-serif}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:420px;background:var(--card);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:1px solid var(--line);border-radius:28px;padding:34px 28px 28px;text-align:center;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 30px 80px rgba(10,30,80,.14)}
+.logo{width:68px;height:68px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,#0a84ff,#5e5ce6 55%,#bf5af2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;letter-spacing:.5px;box-shadow:0 12px 30px rgba(94,92,230,.35)}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.3px}
+p{margin:0 0 10px;color:var(--ink2);font-size:15px;line-height:1.55}
+.btnbox{display:flex;justify-content:center;min-height:44px;margin:18px 0 8px}
+.msg{min-height:22px;font-size:14px;margin-top:10px}
+.msg.err{color:#ff3b30}
+.spin{width:28px;height:28px;border:3px solid rgba(10,132,255,.18);border-top-color:var(--blue);border-radius:50%;margin:16px auto 4px;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.small{font-size:12.5px;color:#8e8e93;margin-top:14px}
+#pfOv{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(245,245,247,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+#pfOv.on{display:flex}
+#pfOv .card{max-width:400px}
+#pfOv button.pri{appearance:none;border:0;border-radius:14px;padding:12px 18px;font:600 15px/1 -apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:linear-gradient(180deg,#0a84ff,#0060df);cursor:pointer;box-shadow:0 8px 20px rgba(10,132,255,.3);width:100%;margin-top:6px}
+#pfOv button.sec{appearance:none;border:0;background:none;color:var(--blue);font:500 14px -apple-system,"Segoe UI",Tahoma,sans-serif;margin-top:12px;cursor:pointer}
+#pfAcct{position:fixed;right:14px;bottom:14px;z-index:2147483645;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:500 13px -apple-system,"Segoe UI",Tahoma,sans-serif;color:#1d1d1f;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+#pfAcct a{color:var(--blue);text-decoration:none;margin-left:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap" id="pfLogin">
+  <div class="card">
+    <div class="logo">PF</div>
+    <h1>PFMEA Suite</h1>
+    <p id="pfSub">เข้าสู่ระบบด้วยบัญชี Google ที่ได้รับสิทธิ์ใช้งาน</p>
+    <div class="btnbox" id="pfBtn"><div class="spin"></div></div>
+    <div class="msg" id="pfMsg"></div>
+    <div class="small">ระบบใช้บัญชี Google เพื่อยืนยันตัวตนเท่านั้น · ไฟล์ที่บันทึกอยู่ใน Google Drive ของคุณเอง</div>
+  </div>
+</div>
+<script>
+/* =====================================================================================
+ * PFMEA Suite · หน้าเข้าสู่ระบบ + ตัวเชื่อมต่อ (GitHub Pages)  — SPLIT
+ * - ไม่มีโค้ดโปรแกรมในไฟล์นี้ · หน้าโปรแกรมได้จาก API หลังตรวจสิทธิ์
+ * - google.script.run ในหน้าโปรแกรม → ส่งผ่าน API (Cloudflare Worker)
+ * - บันทึก/เปิดไฟล์ Google Drive ทำในเบราว์เซอร์ด้วยสิทธิ์ drive.file ของผู้ใช้เอง
+ * แก้ค่าด้านล่างให้ตรงกับระบบของคุณ (2 ค่าแรกจำเป็น)
+ * ===================================================================================== */
+var PF_CONFIG = {
+  API_URL: 'https://pfmea-api.mr-mikamoler.workers.dev',
+  GOOGLE_CLIENT_ID: '785878665160-ivbdm1dhisdhe1m8vnfflnlqfrnug69e.apps.googleusercontent.com',
+  /* ปุ่ม "นำเข้าไฟล์เก่าจาก Drive" (Google Picker) — ไม่บังคับ · เว้นไว้ = แนะนำให้เปิดไฟล์จากเครื่องแทน */
+  PICKER_API_KEY: 'YOUR-PICKER-API-KEY',
+  GOOGLE_APP_ID: 'YOUR-PROJECT-NUMBER'
+};
+(function () {
+  'use strict';
+  var API = String(PF_CONFIG.API_URL).replace(/\/+$/, ''), CID = PF_CONFIG.GOOGLE_CLIENT_ID;
+  var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var TK = 'pf.session', BOOT = null, PAGE = '', EMAIL = '', gisReady = false, wantLogin = false, reauthQ = [];
+  var params = new URLSearchParams(location.search);
+  if (params.get('logout') === '1') { try { sessionStorage.removeItem(TK); } catch (e) { } }
+
+  function $(id) { return document.getElementById(id); }
+  function msg(t, bad) { var m = $('pfMsg'); if (m) { m.textContent = t || ''; m.className = 'msg' + (bad ? ' err' : ''); } }
+  function tok() { try { var o = JSON.parse(sessionStorage.getItem(TK) || 'null'); return o && o.x > Date.now() + 60000 ? o : null; } catch (e) { return null; } }
+  /* ชุดโค้ดส่งมาแบบบีบอัด gzip — ปกติเบราว์เซอร์แตกให้เอง · ถ้าได้ไฟล์ที่ยังไม่แตก (เช่นผ่าน proxy บางแบบ) ให้แตกเอง */
+  function bodyText(r) {
+    return r.arrayBuffer().then(function (buf) {
+      var a = new Uint8Array(buf);
+      if (a.length > 2 && a[0] === 0x1f && a[1] === 0x8b && typeof DecompressionStream === 'function')
+        return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      return new TextDecoder('utf-8').decode(a);
+    });
+  }
+  function post(path, body, auth) {
+    var h = { 'Content-Type': 'application/json' }, t = tok();
+    if (auth && t) h.Authorization = 'Bearer ' + t.t;
+    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), credentials: 'omit', cache: 'no-store' }).then(function (r) {
+      return bodyText(r).then(function (txt) {
+        var j = null; try { j = JSON.parse(txt); } catch (e) { j = null; }
+        if (r.status === 401) { var e1 = new Error((j && j.e) || 'กรุณาเข้าสู่ระบบ'); e1.auth = true; throw e1; }
+        if (!j) throw new Error('เชื่อมต่อระบบไม่สำเร็จ (' + r.status + ')');
+        if (!j.ok) throw new Error(j.e || 'เกิดข้อผิดพลาด');
+        return j;
+      });
+    });
+  }
+
+  /* ---------------- เข้าสู่ระบบ (Google Identity Services) ---------------- */
+  function onCred(resp) {
+    msg('กำลังตรวจสอบสิทธิ์…');
+    post('/api/login', { credential: resp && resp.credential }).then(function (j) {
+      EMAIL = j.email;
+      try { sessionStorage.setItem(TK, JSON.stringify({ t: j.token, x: Date.now() + j.hours * 3600000 - 120000, e: j.email })); } catch (e) { }
+      var ov = $('pfOv'); if (ov) ov.className = '';
+      if (BOOT) { var q = reauthQ; reauthQ = []; q.forEach(function (f) { f(); }); return; }
+      boot();
+    }, function (e) { msg(e.message, true); var ov = $('pfOvMsg'); if (ov) ov.textContent = e.message; });
+  }
+  function gisInit() {
+    google.accounts.id.initialize({ client_id: CID, callback: onCred, auto_select: true, cancel_on_tap_outside: false, ux_mode: 'popup', itp_support: true });
+  }
+  function renderBtn(el) {
+    el.innerHTML = '';
+    google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'th', width: 280 });
+  }
+  function showLogin() {
+    wantLogin = true;
+    if (!gisReady) return;
+    gisInit(); renderBtn($('pfBtn'));
+    try { google.accounts.id.prompt(); } catch (e) { }
+  }
+  window.__pfGisReady = function () { gisReady = true; if (wantLogin) showLogin(); };
+
+  /* ---------------- เปิดหน้าโปรแกรม ---------------- */
+  function boot() {
+    msg('กำลังโหลดโปรแกรม…');
+    post('/api/boot', { page: params.get('page') === 'admin' ? 'admin' : params.get('page') === 'request' ? 'request' : 'app' }, true).then(function (j) {
+      BOOT = j.session; PAGE = j.page; EMAIL = (tok() || {}).e || EMAIL;
+      var html = j.html, waited = 0;
+      j.html = null;
+      (function go() {   /* รอไลบรารีล็อกอินของ Google โหลดเสร็จก่อน (ใช้ต่อในหน้าโปรแกรม: เข้าสู่ระบบใหม่ / Google Drive) */
+        if (!gisReady && waited < 8000) { waited += 100; setTimeout(go, 100); return; }
+        installShim(); window.__PF_SPLIT__ = 1;
+        document.open(); document.write(html); document.close();
+        html = null;
+        setTimeout(afterWrite, 0);
+      })();
+    }, function (e) {
+      if (e.auth) { try { sessionStorage.removeItem(TK); } catch (x) { } showLogin(); msg(e.message, true); return; }
+      msg(e.message, true); showLogin();
+    });
+  }
+  function afterWrite() {
+    ensureOverlay();
+    if (PAGE === 'Gate') {   /* หน้าแจ้งสถานะ: ให้เปลี่ยนบัญชีได้ */
+      var a = document.createElement('div'); a.id = 'pfAcct';
+      /* ใส่สไตล์แบบ inline เพราะหน้านี้เขียนทับ CSS ของ index.html ไปแล้ว */
+      a.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:2147483645;display:inline-flex;align-items:center;max-width:calc(100vw - 28px);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #e5e5ea;border-radius:999px;padding:8px 14px;font:500 13px -apple-system,"Segoe UI","Noto Sans Thai",Tahoma,sans-serif;color:#1d1d1f;box-shadow:0 8px 24px rgba(0,0,0,.12)';
+      a.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>'
+        + '<a style="color:#007aff;text-decoration:none;margin-left:10px;cursor:pointer;white-space:nowrap;flex:0 0 auto">เปลี่ยนบัญชี</a>';
+      a.querySelector('span').textContent = EMAIL;
+      a.querySelector('a').onclick = signOut;
+      document.body.appendChild(a);
+    }
+  }
+  function signOut() {
+    try { sessionStorage.removeItem(TK); } catch (e) { }
+    try { google.accounts.id.disableAutoSelect(); } catch (e2) { }
+    location.href = location.pathname + '?logout=1';
+  }
+  window.__pfSignOut = signOut;
+
+  /* overlay (ใช้ซ้ำหลัง document.write) สำหรับ: เข้าสู่ระบบใหม่ · อนุญาต Google Drive */
+  var OV_CSS = '#pfOv{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(245,245,247,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}' +
+    '#pfOv.on{display:flex}#pfOv .vc{width:100%;max-width:400px;background:rgba(255,255,255,.95);border:1px solid rgba(0,0,0,.08);border-radius:26px;padding:28px 24px;text-align:center;box-shadow:0 30px 80px rgba(10,30,80,.18);color:#1d1d1f}' +
+    '#pfOv h3{margin:0 0 6px;font-size:19px}#pfOv p{margin:0 0 12px;color:#6e6e73;font-size:14.5px;line-height:1.55}#pfOv .bb{display:flex;justify-content:center;min-height:44px;margin:10px 0}' +
+    '#pfOv button.pri{appearance:none;border:0;border-radius:14px;padding:12px 18px;font:600 15px/1 -apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:linear-gradient(180deg,#0a84ff,#0060df);cursor:pointer;width:100%}' +
+    '#pfOv button.sec{appearance:none;border:0;background:none;color:#0a84ff;font:500 14px -apple-system,"Segoe UI",Tahoma,sans-serif;margin-top:10px;cursor:pointer}#pfOv .m{font-size:13px;color:#ff3b30;min-height:18px}';
+  function ensureOverlay() {
+    if ($('pfOv')) return $('pfOv');
+    if (!$('pfOvCss')) { var st = document.createElement('style'); st.id = 'pfOvCss'; st.textContent = OV_CSS; (document.head || document.documentElement).appendChild(st); }
+    var d = document.createElement('div'); d.id = 'pfOv'; d.innerHTML = '<div class="vc"></div>';
+    (document.body || document.documentElement).appendChild(d);
+    return d;
+  }
+  function overlay(html) { var d = ensureOverlay(); d.querySelector('.vc').innerHTML = html; d.className = 'on'; return d; }
+  function closeOverlay() { var d = $('pfOv'); if (d) d.className = ''; }
+  function reauth() {
+    return new Promise(function (ok) {
+      reauthQ.push(ok);
+      if (reauthQ.length > 1) return;
+      var d = overlay('<h3>เข้าสู่ระบบอีกครั้ง</h3><p>เซสชันหมดอายุ — เข้าสู่ระบบเพื่อทำงานต่อ (งานที่ทำค้างอยู่ไม่หาย)</p><div class="bb" id="pfOvBtn"></div><div class="m" id="pfOvMsg"></div>');
+      try { gisInit(); renderBtn(d.querySelector('#pfOvBtn')); google.accounts.id.prompt(); } catch (e) { }
+    });
+  }
+
+  /* ---------------- google.script.run (ส่งผ่าน API) ---------------- */
+  function apiCall(fn, args) {
+    return post('/api/call', { fn: fn, args: args }, true).then(function (j) { return j.v; }, function (e) {
+      if (e.auth) return reauth().then(function () { return apiCall(fn, args); });
+      throw e;
+    });
+  }
+  function invoke(fn, args, st) {
+    var p = Object.prototype.hasOwnProperty.call(DRIVE, fn) ? DRIVE[fn].apply(null, args) : apiCall(fn, args);
+    p.then(function (v) { if (st.ok) st.ok(v, st.uo); }, function (e) {
+      var er = e instanceof Error ? e : new Error(String(e));
+      if (st.ng) st.ng(er, st.uo); else try { console.error(er); } catch (x) { }
+    });
+  }
+  function runner(st) {
+    return new Proxy({}, { get: function (t, k) {
+      if (k === 'withSuccessHandler') return function (f) { return runner({ ok: f, ng: st.ng, uo: st.uo }); };
+      if (k === 'withFailureHandler') return function (f) { return runner({ ok: st.ok, ng: f, uo: st.uo }); };
+      if (k === 'withUserObject') return function (o) { return runner({ ok: st.ok, ng: st.ng, uo: o }); };
+      if (typeof k !== 'string' || k === 'then' || k === 'toJSON') return undefined;
+      return function () { invoke(k, Array.prototype.slice.call(arguments), st); };
+    } });
+  }
+  function installShim() {
+    var g = window.google || (window.google = {});
+    var run = runner({});
+    try { Object.defineProperty(g, 'script', { configurable: true, value: { run: run, host: { close: function () { }, setHeight: function () { }, setWidth: function () { }, editor: {} } } }); }
+    catch (e) { g.script = { run: run }; }
+  }
+
+  /* ---------------- Google Drive (สิทธิ์ drive.file — เห็นเฉพาะไฟล์ที่ PFMEA Suite สร้าง/ผู้ใช้เลือกนำเข้า) ---------------- */
+  var DTOK = null, tokenClient = null, DAPI = 'https://www.googleapis.com/drive/v3/files', UAPI = 'https://www.googleapis.com/upload/drive/v3/files';
+  var ROOT_NAME = 'PFMEA Suite Files', OLD_NAME = 'PFMEA Suite Docs', EXT = '.pfmea.json', ROOTP = null;
+  function sess() { return BOOT || {}; }
+  function lvl(m) { var s = sess(); if (s.status === 'unlimited') return 3; return +((s.perm || {})[m]) || 0; }
+  function feat(k) { var s = sess(), pl = s.plan || {}; return s.status === 'unlimited' || pl.plan !== 'trial' || !!(pl.feat || {})[k]; }
+  function needD(m, level, f2) {   /* เหมือน LIC_require_ + LIC_requireFeat_ ของระบบเดิม */
+    var s = sess(), st = s.status;
+    if (!st || st === 'unknown') throw new Error('ระบุอีเมลผู้ใช้ไม่ได้ — เข้าสู่ระบบใหม่');
+    if (st === 'nolicense' || /^guest_/.test(st)) throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์การใช้งาน');
+    if (st === 'suspended') throw new Error('บัญชีนี้ถูกระงับการใช้งาน');
+    if (st === 'expired' && s.mode === 'lock') throw new Error('สิทธิ์การใช้งานหมดอายุแล้ว');
+    if (lvl(m) < level) throw new Error(level >= 3 ? 'บัญชีนี้ไม่มีสิทธิ์บันทึกไฟล์ — ติดต่อผู้ดูแลระบบ' : 'บัญชีนี้ไม่มีสิทธิ์ใช้งานส่วนนี้');
+    if (!feat('drive') || (f2 && !feat(f2))) throw new Error('ฟีเจอร์นี้ปิดในโหมดทดลอง — ติดต่อผู้ดูแลเพื่อเปิดใช้งาน');
+  }
+  function driveToken() {
+    if (DTOK && DTOK.x > Date.now() + 60000) return Promise.resolve(DTOK.t);
+    return new Promise(function (ok, ng) {
+      var first = !DTOK;
+      var d = overlay('<h3>บันทึก/เปิดไฟล์ใน Google Drive</h3><p>' + (first ? 'อนุญาตให้ PFMEA Suite ใช้ Google Drive ของคุณ — เข้าถึงได้เฉพาะไฟล์ที่โปรแกรมสร้างหรือไฟล์ที่คุณเลือกเท่านั้น' : 'การเชื่อมต่อ Google Drive หมดอายุ — กดเพื่อเชื่อมต่ออีกครั้ง') +
+        '</p><button class="pri" type="button" id="pfDrvGo">เชื่อมต่อ Google Drive</button><br><button class="sec" type="button" id="pfDrvNo">ยกเลิก</button><div class="m" id="pfDrvMsg"></div>');
+      d.querySelector('#pfDrvNo').onclick = function () { closeOverlay(); ng(new Error('ยกเลิกการเชื่อมต่อ Google Drive')); };
+      d.querySelector('#pfDrvGo').onclick = function () {
+        try {
+          tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CID, scope: DRIVE_SCOPE, hint: EMAIL || undefined,
+            callback: function (r) {
+              if (!r || r.error || !r.access_token) { d.querySelector('#pfDrvMsg').textContent = 'ไม่ได้รับอนุญาต: ' + ((r && r.error) || ''); return; }
+              DTOK = { t: r.access_token, x: Date.now() + (+r.expires_in || 3600) * 1000 }; closeOverlay(); ok(DTOK.t);
+            },
+            error_callback: function (e) { d.querySelector('#pfDrvMsg').textContent = 'เชื่อมต่อไม่สำเร็จ (' + ((e && e.type) || '') + ') — ลองอีกครั้ง'; } });
+          tokenClient.requestAccessToken({ prompt: first ? 'consent' : '' });
+        } catch (e) { d.querySelector('#pfDrvMsg').textContent = 'เชื่อมต่อไม่สำเร็จ: ' + e.message; }
+      };
+    });
+  }
+  function dfetch(url, opt) {
+    return driveToken().then(function (t) {
+      opt = opt || {}; opt.headers = opt.headers || {}; opt.headers.Authorization = 'Bearer ' + t;
+      return fetch(url, opt).then(function (r) {
+        if (r.status === 401) { DTOK = null; throw new Error('การเชื่อมต่อ Google Drive หมดอายุ — ลองอีกครั้ง'); }
+        if (r.status === 404) throw new Error('ไม่พบไฟล์ — ไฟล์จากระบบเดิมต้องกด “นำเข้าไฟล์เก่าจาก Drive” ก่อน');
+        if (!r.ok) return r.text().then(function (t2) { throw new Error('Google Drive: ' + r.status + ' ' + String(t2).slice(0, 160)); });
+        return r;
+      });
+    });
+  }
+  function qs(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+  function qesc(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function safeName(n) { n = String(n == null ? '' : n).trim() || 'เอกสาร'; return n.replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, '_').slice(0, 120); }
+  function listQ(q) {
+    var out = [];
+    function page(tk) {
+      var p = { q: q, fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,webViewLink,parents)', pageSize: 1000, spaces: 'drive' };
+      if (tk) p.pageToken = tk;
+      return dfetch(DAPI + '?' + qs(p)).then(function (r) { return r.json(); }).then(function (j) {
+        out = out.concat(j.files || []); return j.nextPageToken && out.length < 3000 ? page(j.nextPageToken) : out;
+      });
+    }
+    return page('');
+  }
+  function folder(name, parent) {
+    return listQ("name='" + qesc(name) + "' and mimeType='application/vnd.google-apps.folder' and '" + parent + "' in parents and trashed=false").then(function (a) {
+      if (a.length) return a[0];
+      return dfetch(DAPI + '?fields=id,name,webViewLink', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, mimeType: 'application/vnd.google-apps.folder', parents: [parent] }) }).then(function (r) { return r.json(); });
+    });
+  }
+  function root() { return ROOTP || (ROOTP = folder(ROOT_NAME, 'root').catch(function (e) { ROOTP = null; throw e; })); }
+  function upload(parent, name, mime, text) {
+    var meta = { name: name, parents: [parent], mimeType: mime };
+    var bd = 'pf' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    var body = new Blob(['--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: ' + mime + '; charset=UTF-8\r\n\r\n', text, '\r\n--' + bd + '--']);
+    return dfetch(UAPI + '?uploadType=multipart&fields=id,name,webViewLink,modifiedTime,size', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: body }).then(function (r) { return r.json(); });
+  }
+  function replaceText(id, mime, text) {
+    return dfetch(UAPI + '/' + encodeURIComponent(id) + '?uploadType=media&fields=id,name,webViewLink,modifiedTime,size', { method: 'PATCH', headers: { 'Content-Type': mime + '; charset=UTF-8' }, body: new Blob([text]) }).then(function (r) { return r.json(); });
+  }
+  function trash(id) { return dfetch(DAPI + '/' + encodeURIComponent(id) + '?fields=id', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) }).then(function (r) { return r.json(); }); }
+  function meta(id) { return dfetch(DAPI + '/' + encodeURIComponent(id) + '?fields=id,name,size,modifiedTime,parents,trashed').then(function (r) { return r.json(); }); }
+  function readText(id) { return dfetch(DAPI + '/' + encodeURIComponent(id) + '?alt=media').then(function (r) { return r.text(); }); }
+  /* เปิด/ลบได้เฉพาะไฟล์ในโฟลเดอร์ "PFMEA Suite Files" (หรือโฟลเดอร์ย่อย) — เหมือน PF_ownFile_ ของระบบเดิม */
+  function ownFile(id) {
+    var R;
+    return root().then(function (r) { R = r; return meta(id); }).then(function (m) {
+      var ps = m.parents || [];
+      if (m.trashed) throw new Error('ไฟล์นี้อยู่ในถังขยะแล้ว');
+      if (ps.indexOf(R.id) >= 0) return m;
+      return Promise.all(ps.map(function (p) { return meta(p).then(function (x) { return x; }, function () { return {}; }); })).then(function (pp) {
+        for (var i = 0; i < pp.length; i++) if ((pp[i].parents || []).indexOf(R.id) >= 0) return m;
+        throw new Error('ไฟล์นี้ไม่ได้อยู่ในโฟลเดอร์ ' + ROOT_NAME);
+      });
+    });
+  }
+  function ms(t) { var v = Date.parse(t || ''); return isNaN(v) ? Date.now() : v; }
+  function wrap(f) { return function () { var a = arguments; return new Promise(function (ok) { ok(); }).then(function () { return f.apply(null, a); }); }; }
+  function saveDoc(name, jsonText, sub) {
+    var payload = typeof jsonText === 'string' ? jsonText : JSON.stringify(jsonText), fname = safeName(name) + EXT, fo;
+    return root().then(function (r) { return sub ? folder(safeName(sub), r.id) : r; }).then(function (f) {
+      fo = f; return listQ("name='" + qesc(fname) + "' and '" + f.id + "' in parents and trashed=false");
+    }).then(function (ex) {
+      return ex.length ? replaceText(ex[0].id, 'application/json', payload) : upload(fo.id, fname, 'application/json', payload);
+    }).then(function (u) { return { id: u.id, name: safeName(name), folder: sub || '', savedAt: ms(u.modifiedTime), size: payload.length }; });
+  }
+  function saveSlides(name, html) {
+    var fname = safeName(name).replace(/\.html?$/i, '') + '.html', fo, text = String(html || '');
+    return root().then(function (r) { return folder('Slides', r.id); }).then(function (f) {
+      fo = f; return listQ("name='" + qesc(fname) + "' and '" + f.id + "' in parents and trashed=false");
+    }).then(function (ex) { return Promise.all(ex.map(function (x) { return trash(x.id).catch(function () { }); })); }).then(function () {
+      return upload(fo.id, fname, 'text/html', text);
+    }).then(function (u) { return { id: u.id, name: fname, folder: ROOT_NAME + '/Slides', url: u.webViewLink || '', savedAt: ms(u.modifiedTime), size: text.length }; });
+  }
+  var DRIVE = {
+    driveSaveDoc: wrap(function (name, jsonText, subfolder) { needD('dash', 3); return saveDoc(name, jsonText, subfolder); }),
+    driveListDocs: wrap(function () {
+      needD('dash', 1);
+      var out = [];
+      return root().then(function (r) { return listQ("'" + r.id + "' in parents and trashed=false"); }).then(function (items) {
+        var subs = [];
+        items.forEach(function (f) {
+          if (f.mimeType === 'application/vnd.google-apps.folder') { if (f.name !== 'Slides') subs.push(f); }
+          else if (f.name.slice(-EXT.length) === EXT) out.push({ id: f.id, name: f.name.slice(0, -EXT.length), folder: '', savedAt: ms(f.modifiedTime), size: +f.size || 0 });
+        });
+        return Promise.all(subs.slice(0, 80).map(function (s) {
+          return listQ("'" + s.id + "' in parents and trashed=false").then(function (a) {
+            a.forEach(function (f) { if (f.name.slice(-EXT.length) === EXT) out.push({ id: f.id, name: f.name.slice(0, -EXT.length), folder: s.name, savedAt: ms(f.modifiedTime), size: +f.size || 0 }); });
+          });
+        }));
+      }).then(function () { out.sort(function (a, b) { return b.savedAt - a.savedAt; }); importHint(); return out; });
+    }),
+    driveLoadDoc: wrap(function (id) { needD('dash', 2); return ownFile(id).then(function () { return readText(id); }); }),
+    driveSaveSlides: wrap(function (name, html) { needD('dash', 3, 'slides'); return saveSlides(name, html); }),
+    driveDeleteDoc: wrap(function (id) { needD('dash', 3); return ownFile(id).then(function () { return trash(id); }).then(function () { return true; }); })
+  };
+
+  /* ---------------- นำเข้าไฟล์จากระบบเดิม (Google Picker) ----------------
+     ไฟล์ที่ระบบเดิมบันทึกไว้ในโฟลเดอร์ "PFMEA Suite Docs" — ผู้ใช้เลือกเอง (สิทธิ์ drive.file เปิดได้เฉพาะไฟล์ที่ผู้ใช้เลือก)
+     แล้วคัดลอกเข้าโฟลเดอร์ "PFMEA Suite Files" (ไฟล์เดิมไม่ถูกแก้ไข) */
+  var PK = '', APPID = '';
+  function pickerReady() { PK = String(PF_CONFIG.PICKER_API_KEY || '').trim(); APPID = String(PF_CONFIG.GOOGLE_APP_ID || '').trim(); return !!(PK && APPID && !/YOUR-/.test(PK + APPID)); }
+  function loadPicker() {
+    return new Promise(function (ok, ng) {
+      if (window.google && google.picker && google.picker.PickerBuilder) return ok();
+      function go() { gapi.load('picker', { callback: ok, onerror: function () { ng(new Error('โหลดตัวเลือกไฟล์ไม่สำเร็จ')); } }); }
+      if (window.gapi && gapi.load) return go();
+      var s = document.createElement('script'); s.src = 'https://apis.google.com/js/api.js'; s.async = true;
+      s.onload = go; s.onerror = function () { ng(new Error('โหลดตัวเลือกไฟล์ของ Google ไม่สำเร็จ — ตรวจการเชื่อมต่ออินเทอร์เน็ต')); };
+      document.head.appendChild(s);
+    });
+  }
+  function pick(tok) {
+    return new Promise(function (ok) {
+      var P = google.picker;
+      var v1 = new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(P.DocsViewMode.LIST).setQuery(OLD_NAME);
+      var v2 = new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(P.DocsViewMode.LIST).setOwnedByMe(true);
+      new P.PickerBuilder().setOAuthToken(tok).setDeveloperKey(PK).setAppId(APPID).setLocale('th').setOrigin(location.protocol + '//' + location.host)
+        .enableFeature(P.Feature.MULTISELECT_ENABLED).setTitle('เลือกไฟล์จากโฟลเดอร์ "' + OLD_NAME + '" (เลือกได้หลายไฟล์)')
+        .addView(v1).addView(v2)
+        .setCallback(function (d) { if (d.action === P.Action.PICKED) ok(d.docs || []); else if (d.action === P.Action.CANCEL) ok([]); })
+        .build().setVisible(true);
+    });
+  }
+  function importOld() {
+    try { needD('dash', 3); } catch (e) { overlay('<h3>นำเข้าไฟล์เก่า</h3><p>' + e.message + '</p><button class="pri" type="button" id="pfImpOk">ตกลง</button>'); $('pfImpOk').onclick = closeOverlay; return Promise.resolve(0); }
+    if (!pickerReady()) {
+      var d0 = overlay('<h3>นำเข้าไฟล์เก่า</h3><p>ดาวน์โหลดไฟล์ <b>.pfmea.json</b> จากโฟลเดอร์ “' + OLD_NAME + '” ใน Google Drive ลงเครื่อง แล้วใช้คำสั่ง “เปิดไฟล์จากเครื่อง” ในโปรแกรม</p><button class="pri" type="button" id="pfImpOk">ตกลง</button>');
+      d0.querySelector('#pfImpOk').onclick = closeOverlay; return Promise.resolve(0);
+    }
+    var n = 0, bad = [];
+    return driveToken().then(function (t) { return loadPicker().then(function () { return pick(t); }); }).then(function (docs) {
+      if (!docs.length) return 0;
+      overlay('<h3>กำลังนำเข้า…</h3><p id="pfImpSt">0 / ' + docs.length + '</p>');
+      var seq = Promise.resolve();
+      docs.forEach(function (doc) {
+        seq = seq.then(function () {
+          var nm = String(doc.name || ''), p;
+          if (/\.pfmea\.json$/i.test(nm)) p = readText(doc.id).then(function (t) { JSON.parse(t); return saveDoc(nm.replace(/\.pfmea\.json$/i, ''), t, 'นำเข้าจากระบบเดิม'); });
+          else if (/\.html?$/i.test(nm) && feat('slides')) p = readText(doc.id).then(function (t) { return saveSlides(nm, t); });
+          else { bad.push(nm + ' (ไม่ใช่ไฟล์ PFMEA)'); return; }
+          return p.then(function () { n++; var e = $('pfImpSt'); if (e) e.textContent = n + ' / ' + docs.length; }, function (e) { bad.push(nm + ' (' + e.message + ')'); });
+        });
+      });
+      return seq.then(function () {
+        var d = overlay('<h3>นำเข้าแล้ว ' + n + ' ไฟล์</h3><p>ไฟล์อยู่ในโฟลเดอร์ “' + ROOT_NAME + ' / นำเข้าจากระบบเดิม” — เปิดรายการไฟล์ใน Drive อีกครั้งเพื่อดู' +
+          (bad.length ? '<br><br><span style="color:#ff3b30">ข้าม ' + bad.length + ' ไฟล์: ' + bad.slice(0, 5).map(function (x) { return x.replace(/[<>&]/g, ''); }).join(', ') + '</span>' : '') +
+          '</p><button class="pri" type="button" id="pfImpOk">ตกลง</button>');
+        d.querySelector('#pfImpOk').onclick = closeOverlay;
+        try { localStorage.setItem('pf.importHint', 'done'); } catch (e) { }
+        return n;
+      });
+    }).catch(function (e) {
+      var d = overlay('<h3>นำเข้าไม่สำเร็จ</h3><p>' + String(e && e.message || e).replace(/[<>&]/g, '') + '</p><button class="pri" type="button" id="pfImpOk">ตกลง</button>');
+      d.querySelector('#pfImpOk').onclick = closeOverlay; return 0;
+    });
+  }
+  window.pfImportOld = importOld;
+  /* แถบแนะนำ (แสดงเมื่อเปิดรายการไฟล์ใน Drive ครั้งแรก) */
+  var hintShown = false;
+  function importHint() {
+    var v = ''; try { v = localStorage.getItem('pf.importHint') || ''; } catch (e) { }
+    if (hintShown || v || lvl('dash') < 3 || !feat('drive')) return;
+    hintShown = true;
+    var b = document.createElement('div');
+    b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483640;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:rgba(28,28,30,.92);color:#fff;border-radius:16px;padding:10px 14px;font:500 13.5px -apple-system,"Segoe UI","Noto Sans Thai",Tahoma,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.25)';
+    b.innerHTML = '<span>มีไฟล์จากระบบเดิมใน “' + OLD_NAME + '”?</span>' +
+      '<button type="button" style="appearance:none;border:0;border-radius:10px;padding:7px 12px;background:#0a84ff;color:#fff;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer">นำเข้าไฟล์เก่าจาก Drive</button>' +
+      '<button type="button" style="appearance:none;border:0;background:none;color:#aeaeb2;font-weight:500;font-size:12.5px;font-family:inherit;cursor:pointer">ไม่ต้องแสดงอีก</button>';
+    var bs = b.querySelectorAll('button');
+    bs[0].onclick = function () { if (b.parentNode) b.parentNode.removeChild(b); importOld(); };
+    bs[1].onclick = function () { if (b.parentNode) b.parentNode.removeChild(b); try { localStorage.setItem('pf.importHint', 'off'); } catch (e) { } };
+    document.body.appendChild(b);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 30000);
+  }
+
+  /* ---------------- เริ่ม ---------------- */
+  if (!/^https:\/\//.test(API) || /YOUR-/.test(API + CID)) { msg('ยังไม่ได้ตั้งค่า API_URL / GOOGLE_CLIENT_ID ในไฟล์ index.html', true); $('pfBtn').innerHTML = ''; return; }
+  if (tok()) boot(); else showLogin();
+})();
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="window.__pfGisReady&&window.__pfGisReady()"></script>
+</body>
+</html>
