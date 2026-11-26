@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>Check Sheet หน้างาน · PFMEA Suite</title>
+<style>
+:root{--bg:#f5f5f7;--card:#ffffff;--sunk:#f2f2f7;--line:rgba(60,60,67,.14);--text:#1d1d1f;--muted:#6e6e73;--blue:#0a84ff;--blue2:#5e5ce6;--green:#30d158;--green-d:#248a3d;--orange:#ff9f0a;--red:#ff3b30;--purple:#bf5af2;--yellow:#ffd60a;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.06);--glass:rgba(255,255,255,.78);--r:20px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans Thai",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--sunk:#2c2c2e;--line:rgba(235,235,245,.14);--text:#f5f5f7;--muted:#98989d;--glass:rgba(28,28,30,.78);--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 30px rgba(0,0,0,.4);--green-d:#30d158}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.hide{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:11px;flex:0 0 auto;background:linear-gradient(135deg,#30d158,#0a84ff 55%,#5e5ce6);display:grid;place-items:center;box-shadow:0 6px 18px rgba(10,132,255,.35)}
+.logo svg{width:20px;height:20px}
+.ttl{min-width:0;flex:1}.ttl b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(48,209,88,.18)}
+.net.off i{background:var(--orange);box-shadow:0 0 0 3px rgba(255,159,10,.2)}
+.btn{appearance:none;border:0;border-radius:14px;padding:11px 16px;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform .08s,opacity .2s,background .2s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.pri{background:linear-gradient(180deg,#1a8cff,#0a6cff);color:#fff;box-shadow:0 6px 16px rgba(10,132,255,.3)}
+.btn.ok{background:linear-gradient(180deg,#34d65c,#28b84c);color:#fff;box-shadow:0 6px 16px rgba(48,209,88,.3)}
+.btn.warn{background:linear-gradient(180deg,#ffab24,#ff8f00);color:#fff}
+.btn.bad{background:linear-gradient(180deg,#ff5247,#e5302a);color:#fff}
+.btn.tint{background:rgba(10,132,255,.12);color:var(--blue)}
+.btn.ghost{background:var(--sunk);color:var(--text)}
+.btn.sm{min-height:34px;padding:7px 12px;font-size:13.5px;border-radius:11px}
+.btn.lg{min-height:56px;font-size:17px;border-radius:16px;padding:14px 22px}
+.btn.blk{width:100%}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.muted{color:var(--muted)}
+h1{font-size:28px;line-height:1.15;margin:22px 0 6px;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.field>span{font-size:13px;color:var(--muted);font-weight:500}
+.inp,select.inp,textarea.inp{width:100%;border:1px solid var(--line);background:var(--sunk);border-radius:13px;padding:12px 14px;font-size:16px;outline:none;min-height:46px}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(10,132,255,.15);background:var(--card)}
+textarea.inp{min-height:84px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.pill.g{background:rgba(48,209,88,.15);color:var(--green-d)}.pill.y{background:rgba(255,159,10,.16);color:#c76e00}.pill.r{background:rgba(255,59,48,.14);color:var(--red)}.pill.b{background:rgba(10,132,255,.13);color:var(--blue)}.pill.p{background:rgba(191,90,242,.15);color:#a347d6}
+@media (prefers-color-scheme:dark){.pill.y{color:var(--orange)}.pill.p{color:var(--purple)}}
+.note{border-radius:14px;padding:12px 14px;font-size:14.5px;background:var(--sunk);margin:10px 0}
+.note.info{background:rgba(10,132,255,.1)}.note.warn{background:rgba(255,159,10,.14)}.note.bad{background:rgba(255,59,48,.12)}.note.ok{background:rgba(48,209,88,.13)}
+.msg{min-height:20px;font-size:14px;color:var(--red);margin-top:8px}
+/* start / login */
+.hero{padding:34px 0 8px;text-align:center}
+.hero h1{font-size:34px;margin:14px 0 6px}
+.hero p{color:var(--muted);margin:0 auto;max-width:520px}
+.hero .logo{width:64px;height:64px;border-radius:20px;margin:0 auto}.hero .logo svg{width:34px;height:34px}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:26px auto 0}
+.choose button{appearance:none;border:0;text-align:left;cursor:pointer;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:8px;transition:transform .12s}
+.choose button:active{transform:scale(.98)}
+.choose .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.choose b{font-size:18px}.choose span{color:var(--muted);font-size:14px}
+.login{max-width:420px;margin:24px auto 0}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.pinpad button{appearance:none;border:0;background:var(--sunk);border-radius:16px;font-size:24px;font-weight:600;min-height:58px;cursor:pointer}
+.pinpad button:active{background:rgba(10,132,255,.18)}
+.dots{display:flex;justify-content:center;gap:12px;margin:8px 0 4px}
+.dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--muted)}.dots i.on{background:var(--blue);border-color:var(--blue)}
+/* recorder home */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.sum div{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;min-width:0}
+.sum small{display:block;color:var(--muted);font-size:12.5px}.sum b{font-size:26px;letter-spacing:-.02em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{appearance:none;border:0;border-radius:999px;padding:9px 16px;background:var(--card);box-shadow:var(--shadow);font-weight:600;font-size:14.5px;white-space:nowrap;cursor:pointer}
+.chips button.on{background:var(--text);color:var(--bg)}
+.proc{margin:18px 0 8px;display:flex;align-items:baseline;gap:8px}.proc b{font-size:15px}.proc span{color:var(--muted);font-size:13px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.it{appearance:none;border:0;text-align:left;cursor:pointer;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:15px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;transition:transform .1s;width:100%}
+.it:active{transform:scale(.985)}
+.it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line)}
+.it.due::before{background:var(--blue)}.it.late::before{background:var(--orange)}.it.done::before{background:var(--green)}.it.alert::before{background:var(--red)}
+.it .h{display:flex;gap:8px;align-items:flex-start}.it .h b{flex:1;font-size:16px;line-height:1.3}
+.it .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted)}
+.it .last{font-size:13.5px;color:var(--muted)}
+.alerts-box{margin:14px 0}
+.al{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:8px;border-left:5px solid var(--red)}
+.al.acted{border-left-color:var(--orange)}
+.al .t{flex:1;min-width:0}.al .t b{display:block;font-size:14.5px}.al .t small{color:var(--muted)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .pane{background:var(--bg);width:100%;max-width:760px;max-height:94dvh;overflow:auto;border-radius:26px 26px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s}
+.sheet.on .pane{transform:none}
+@media (min-width:820px){.sheet{align-items:center}.sheet .pane{border-radius:26px;max-height:90dvh}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sh-h{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.sh-h .grow b{font-size:19px;line-height:1.25;display:block}
+.x{appearance:none;border:0;background:var(--sunk);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;flex:0 0 auto}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.spec div{background:var(--card);border-radius:14px;padding:9px 12px;text-align:center}.spec small{display:block;color:var(--muted);font-size:12px}.spec b{font-size:18px}
+.vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0}
+.vbox{background:var(--card);border-radius:16px;padding:8px 10px 10px;border:2px solid transparent;transition:border-color .15s,background .15s}
+.vbox small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.vbox input{width:100%;border:0;background:transparent;font-size:26px;font-weight:600;outline:none;padding:2px 0;min-width:0;font-variant-numeric:tabular-nums}
+.vbox.ok{border-color:rgba(48,209,88,.6);background:rgba(48,209,88,.07)}.vbox.ng{border-color:rgba(255,59,48,.7);background:rgba(255,59,48,.08)}
+.okng{display:flex;gap:6px}.okng button{flex:1;appearance:none;border:0;border-radius:11px;min-height:44px;font-weight:700;cursor:pointer;background:var(--sunk);font-size:15px}
+.okng button.o.on{background:var(--green);color:#fff}.okng button.n.on{background:var(--red);color:#fff}
+.disp{display:flex;gap:6px;margin-top:6px}.disp button{flex:1;appearance:none;border:0;border-radius:9px;min-height:32px;font-size:12.5px;font-weight:600;cursor:pointer;background:var(--sunk)}
+.disp button.on{background:var(--text);color:var(--bg)}
+.result{border-radius:22px;padding:18px;margin:12px 0;color:#fff;display:flex;gap:14px;align-items:center}
+.result.ok{background:linear-gradient(135deg,#34d65c,#1fa14a)}.result.bad{background:linear-gradient(135deg,#ff5247,#d92a24)}.result.warn{background:linear-gradient(135deg,#ffab24,#f07c00)}.result.wait{background:linear-gradient(135deg,#8e8e93,#636366)}
+.result .big{font-size:40px;line-height:1}.result b{font-size:20px;display:block}.result small{opacity:.92;font-size:14px}
+.react{background:var(--card);border-radius:18px;padding:14px;border:2px solid var(--red);margin:10px 0}
+.react h3{color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.acts button{appearance:none;border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.acts button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.chartbox{background:var(--card);border-radius:18px;padding:10px 10px 6px;margin:10px 0;box-shadow:var(--shadow)}
+.chartbox canvas{width:100%;display:block}
+.chartbox .cap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:4px 6px 2px}
+.limst{font-size:13px;margin:4px 6px}
+/* supervisor */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;padding:4px;background:var(--sunk);border-radius:14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{appearance:none;border:0;background:transparent;border-radius:11px;padding:9px 14px;font-weight:600;font-size:14.5px;white-space:nowrap;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;min-width:0}
+.kpis small{display:block;color:var(--muted);font-size:12.5px}.kpis b{font-size:26px;letter-spacing:-.02em}
+.part{margin:18px 0}
+.part-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.part-h h2{margin:0}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--sunk)}
+.tw{overflow-x:auto;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;background:var(--line);vertical-align:middle}
+.dot.g{background:var(--green)}.dot.y{background:var(--orange)}.dot.r{background:var(--red)}.dot.b{background:var(--blue)}
+.spark{width:110px;height:30px;display:block}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.site{appearance:none;border:0;text-align:left;cursor:pointer;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:6px}
+.site b{font-size:17px}
+.code{font:700 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vw{display:grid;grid-template-columns:1.4fr .9fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14.5px}
+.chk input{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.94);color:#fff;border-radius:14px;padding:12px 18px;font-size:14.5px;z-index:60;opacity:0;transition:all .25s;max-width:calc(100vw - 32px);pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+@media (max-width:760px){
+  h1{font-size:24px}.hero h1{font-size:28px}
+  .choose{grid-template-columns:1fr}
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.g3{grid-template-columns:1fr}
+  .vw{grid-template-columns:1fr 1fr}
+  .items{grid-template-columns:1fr}
+  .tbl .hm{display:none}
+}
+@media print{.top,.tabs,.btn,.no-print{display:none!important}body{background:#fff}.card,.tw,.kpis div{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 4-7 5 6"/><path d="M3 21h18"/></svg></div>
+  <div class="ttl"><b id="tTitle">Check Sheet หน้างาน</b><small id="tSub">PFMEA Suite · บันทึกผลตรวจ + แผนภูมิควบคุมทันที</small></div>
+  <span class="net" id="net"><i></i><span id="netTxt">ออนไลน์</span></span>
+  <button class="btn ghost sm hide" id="tOut" type="button" onclick="logout()">ออก</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="sheet" id="sheet" onclick="if(event.target===this)sheetClose()"><div class="pane" id="pane"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* =====================================================================================
+ * PFMEA Suite · Check Sheet Server — หน้างาน (GitHub Pages: วางไฟล์นี้คู่กับ index.html)
+ *  - ผู้บันทึกประจำวัน: รหัสโรงงาน + ชื่อ + PIN → กรอกผลตรวจ → แผนภูมิควบคุมขึ้นทันที · บันทึกตอนเน็ตหลุดได้ (ส่งเองเมื่อออนไลน์)
+ *  - หัวหน้า / เจ้าของ / ผู้ชม: ล็อกอิน Google → แดชบอร์ด · แผนภูมิ · ล็อกเส้น · แจ้งเตือน · ผู้บันทึก · ส่งออก
+ *  ไม่มีความลับในไฟล์นี้ · ตั้งค่า 2 ค่าให้ตรงกับ index.html
+ * ===================================================================================== */
+var CS_CONFIG = {
+  API_URL: 'https://pfmea-api.mr-mikamoler.workers.dev',
+  GOOGLE_CLIENT_ID: '785878665160-ivbdm1dhisdhe1m8vnfflnlqfrnug69e.apps.googleusercontent.com'
+};
+var API = String(CS_CONFIG.API_URL).replace(/\/+$/, '');
+var Q = new URLSearchParams(location.search);
+var ST = { mode: '', rtok: null, stok: null, my: null, part: '', sup: null, site: null, tab: 'board', board: null, parts: null, chart: null, sel: null, timer: 0, sending: false };
+var RK = 'pfcs.r', SK = 'pfcs.s', QK = 'pfcs.queue', MK = 'pfcs.my';
+var RULE_TXT = { R1: 'จุดออกนอกเส้นควบคุม', R2: 'จุดต่อเนื่องด้านเดียวของ CL', R3: 'แนวโน้มต่อเนื่อง', R4: '2 ใน 3 จุดเกิน 2σ' };
+var ACTS = ['กักชิ้นงาน (Hold)', 'คัดแยก 100%', 'ปรับตั้งเครื่อง', 'เปลี่ยนเครื่องมือ / มีด', 'แจ้งหัวหน้าแล้ว', 'หยุดเครื่อง'];
+
+/* ---------------- utils ---------------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function jq(s) { return esc(JSON.stringify(String(s))); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+function ssGet(k) { try { var o = JSON.parse(sessionStorage.getItem(k) || 'null'); return o && o.x > Date.now() + 30000 ? o : null; } catch (e) { return null; } }
+function ssSet(k, v) { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch (e) { } }
+function toast(t, ms) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = 'toast'; }, ms || 2600); }
+function fmt(v, d) { if (v == null || !isFinite(v)) return '–'; var a = Math.abs(v); return (+v).toFixed(d != null ? d : (a >= 100 ? 1 : a >= 10 ? 2 : a >= 1 ? 3 : 4)).replace(/\.?0+$/, function (m) { return m.indexOf('.') === 0 ? '' : m; }); }
+function pct(v) { return v == null || !isFinite(v) ? '–' : (v * 100).toFixed(1) + '%'; }
+function hm(ms) { if (!ms) return '–'; var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function cid() { var a = new Uint8Array(12), s = ''; (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (x, i) { a[i] = Math.random() * 256; }); for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return 'c' + Date.now().toString(36) + s; }
+function num(v) { if (v === '' || v == null) return null; var n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) ? n : null; }
+function setTop(t, s, out) { $('tTitle').textContent = t; $('tSub').textContent = s; $('tOut').className = out ? 'btn ghost sm' : 'btn ghost sm hide'; document.title = t + ' · Check Sheet'; }
+function netPaint() { var on = navigator.onLine !== false, q = lsGet(QK, []).length; $('net').className = 'net' + (on ? '' : ' off'); $('netTxt').textContent = (on ? 'ออนไลน์' : 'ออฟไลน์') + (q ? ' · รอส่ง ' + q : ''); }
+window.addEventListener('online', function () { netPaint(); flushQueue(); });
+window.addEventListener('offline', netPaint);
+
+/* ---------------- API ---------------- */
+function post(path, body, tok) {
+  var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
+  return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), credentials: 'omit', cache: 'no-store' }).then(function (r) {
+    return r.text().then(function (t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) { }
+      if (r.status === 401) { var e1 = new Error((j && j.e) || 'กรุณาเข้าสู่ระบบ'); e1.auth = true; throw e1; }
+      if (!j) { var e2 = new Error('เชื่อมต่อระบบไม่สำเร็จ (' + r.status + ')'); e2.net = r.status >= 500 || r.status === 0; throw e2; }
+      if (!j.ok) throw new Error(j.e || 'เกิดข้อผิดพลาด');
+      return j;
+    });
+  }, function () { var e = new Error('ไม่มีสัญญาณเครือข่าย'); e.net = true; throw e; });
+}
+function rcall(fn, args) {
+  if (!ST.rtok) return Promise.reject(Object.assign(new Error('กรุณาเข้าสู่ระบบ'), { auth: true }));
+  return post('/api/cs', { fn: fn, args: args || [] }, ST.rtok.t).then(function (j) { return j.v; }, function (e) { if (e.auth) { ssSet(RK, null); ST.rtok = null; recLogin(e.message); } throw e; });
+}
+function scall(fn, args) {
+  return post('/api/call', { fn: fn, args: args || [] }, ST.stok && ST.stok.t).then(function (j) { return j.v; }, function (e) { if (e.auth) { ssSet(SK, null); ST.stok = null; supLogin(e.message); } throw e; });
+}
+
+/* ---------------- เริ่มต้น ---------------- */
+function start() {
+  netPaint();
+  ST.rtok = ssGet(RK); ST.stok = ssGet(SK);
+  var m = Q.get('mode');
+  if (m === 'sup' || (ST.stok && m !== 'rec')) { supStart(); return; }
+  if (ST.rtok || Q.get('c') || m === 'rec' || lsGet('pfcs.code', '')) { recStart(); return; }
+  chooser();
+}
+function chooser() {
+  stopTimer(); setTop('Check Sheet หน้างาน', 'PFMEA Suite · บันทึกผลตรวจ + แผนภูมิควบคุมทันที', false);
+  $('app').innerHTML = '<div class="hero"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 4-7 5 6"/><path d="M3 21h18"/></svg></div>' +
+    '<h1>Check Sheet หน้างาน</h1><p>กรอกผลตรวจตามจุดควบคุมของ Control Plan แล้วเห็นแผนภูมิควบคุมทันที — ระบบคำนวณเส้นควบคุมและตรวจกฎ R1–R4 ให้เอง ไม่ต้องมีนักวิเคราะห์</p></div>' +
+    '<div class="choose"><button type="button" onclick="recStart()"><span class="ic" style="background:linear-gradient(135deg,#30d158,#0a84ff)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/></svg></span><b>ผู้บันทึกประจำวัน</b><span>เข้าด้วยรหัสโรงงาน + ชื่อ + PIN ที่หัวหน้าตั้งให้</span></button>' +
+    '<button type="button" onclick="supStart()"><span class="ic" style="background:linear-gradient(135deg,#5e5ce6,#bf5af2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><b>หัวหน้างาน / ผู้ชม</b><span>ล็อกอิน Google · แดชบอร์ด แจ้งเตือน ล็อกเส้นควบคุม ตั้งผู้บันทึก</span></button></div>' +
+    '<p class="foot">PFMEA Suite · Check Sheet Server</p>';
+}
+function logout() {
+  if (ST.mode === 'rec') { ssSet(RK, null); ST.rtok = null; recLogin(''); return; }
+  ssSet(SK, null); ST.stok = null; try { google.accounts.id.disableAutoSelect(); } catch (e) { } stopTimer(); chooser();
+}
+
+/* =================================== ผู้บันทึก =================================== */
+function recStart() {
+  ST.mode = 'rec'; stopTimer();
+  if (ST.rtok) { recHome(); return; }
+  recLogin('');
+}
+function recLogin(msg) {
+  ST.mode = 'rec'; setTop('เข้าสู่ระบบผู้บันทึก', 'รหัสโรงงาน + ชื่อ + PIN', false);
+  var code = (Q.get('c') || lsGet('pfcs.code', '') || '').toUpperCase(), name = lsGet('pfcs.name', '');
+  ST.pin = '';
+  $('app').innerHTML = '<div class="login"><h1>ผู้บันทึกประจำวัน</h1><p class="muted" style="margin-top:0">ใช้รหัสโรงงานและ PIN ที่หัวหน้างานตั้งให้</p><div class="card">' +
+    '<label class="field"><span>รหัสโรงงาน (6 ตัว)</span><input class="inp" id="lCode" maxlength="8" autocapitalize="characters" autocomplete="off" value="' + esc(code) + '" style="font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase"></label>' +
+    '<label class="field"><span>ชื่อผู้บันทึก</span><input class="inp" id="lName" autocomplete="username" value="' + esc(name) + '"></label>' +
+    '<div class="field"><span>PIN</span><div class="dots" id="lDots"></div>' +
+    '<input class="inp" id="lPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="ตัวเลข 4–8 หลัก" oninput="pinSync()" onkeydown="if(event.key===\'Enter\')recDoLogin()" style="text-align:center;font-size:22px;letter-spacing:.3em"></div>' +
+    '<div class="pinpad" id="lPad"></div>' +
+    '<button class="btn pri lg blk" style="margin-top:14px" type="button" id="lGo" onclick="recDoLogin()">เข้าสู่ระบบ</button><div class="msg" id="lMsg">' + esc(msg || '') + '</div></div>' +
+    '<p class="muted" style="text-align:center;font-size:14px;margin-top:16px">ลืม PIN หรือถูกล็อก — ให้หัวหน้างานตั้ง PIN ใหม่ · <a href="#" onclick="chooser();return false">กลับ</a></p></div>';
+  var pad = '', k = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'ลบ', '0', '✓'];
+  for (var i = 0; i < k.length; i++) pad += '<button type="button" onclick="pinKey(\'' + k[i] + '\')"' + (k[i] === '✓' ? ' style="background:var(--blue);color:#fff"' : '') + '>' + k[i] + '</button>';
+  $('lPad').innerHTML = pad; pinSync();
+  setTimeout(function () { var f = !code ? $('lCode') : (!name ? $('lName') : $('lPin')); try { f.focus(); } catch (e) { } }, 50);
+}
+function pinKey(k) { var p = $('lPin'); if (k === 'ลบ') p.value = p.value.slice(0, -1); else if (k === '✓') { recDoLogin(); return; } else if (p.value.length < 8) p.value += k; pinSync(); }
+function pinSync() { var p = $('lPin'); p.value = p.value.replace(/\D/g, '').slice(0, 8); var n = Math.max(4, p.value.length), h = ''; for (var i = 0; i < n; i++) h += '<i class="' + (i < p.value.length ? 'on' : '') + '"></i>'; $('lDots').innerHTML = h; }
+function recDoLogin() {
+  var code = $('lCode').value.trim().toUpperCase(), name = $('lName').value.trim(), pin = $('lPin').value;
+  if (!code || !name) { $('lMsg').textContent = 'กรอกรหัสโรงงานและชื่อ'; return; }
+  if (!/^\d{4,8}$/.test(pin)) { $('lMsg').textContent = 'PIN ต้องเป็นตัวเลข 4–8 หลัก'; return; }
+  $('lGo').disabled = true; $('lMsg').textContent = '';
+  post('/api/cs/pin', { code: code, name: name, pin: pin }).then(function (j) {
+    lsSet('pfcs.code', code); lsSet('pfcs.name', j.user.name);
+    ST.rtok = { t: j.token, x: Date.now() + j.hours * 3600000 - 120000, u: j.user, s: j.site }; ssSet(RK, ST.rtok);
+    recHome(); flushQueue();
+  }, function (e) { $('lGo').disabled = false; $('lMsg').textContent = e.message; $('lPin').value = ''; pinSync(); });
+}
+function recHome() {
+  ST.mode = 'rec'; var s = ST.rtok || {};
+  setTop((s.s && s.s.name) || 'Check Sheet', (s.u ? s.u.name : '') + ' · ' + todayStr(), true);
+  if (!ST.my) ST.my = lsGet(MK, null);
+  if (ST.my) recPaint();
+  else $('app').innerHTML = '<div class="empty">กำลังโหลดจุดตรวจ…</div>';
+  recLoad();
+  stopTimer(); ST.timer = setInterval(function () { if (!$('sheet').classList.contains('on')) recLoad(); else recPaintSoft(); }, 60000);
+}
+function recLoad() {
+  return rcall('csMy').then(function (v) { ST.my = v; lsSet(MK, v); recPaint(); }, function (e) { if (!e.auth) { if (ST.my) { recPaint(); toast('ออฟไลน์ — ใช้รายการจุดตรวจล่าสุดที่บันทึกไว้ในเครื่อง'); } else $('app').innerHTML = '<div class="empty">' + esc(e.message) + '<p><button class="btn tint" onclick="recLoad()">ลองใหม่</button></p></div>'; } });
+}
+function recPaintSoft() { }
+/* สถานะครบกำหนด: ยังไม่ตรวจวันนี้ → ถึงเวลา · ตรวจแล้ว → ครั้งถัดไป = ล่าสุด + ความถี่ */
+function dueOf(it, now) {
+  var q = queuedFor(it), last = Math.max(it.lastAt || 0, q.at || 0), cnt = (it.today || 0) + q.n;
+  if (!cnt) return { k: 'due', t: 'ถึงเวลาตรวจ', pill: 'b' };
+  var nx = last + (it.freqHr || 1) * 3600000;
+  if (now > nx) return { k: 'late', t: 'เลยกำหนด ' + Math.round((now - nx) / 60000) + ' นาที', pill: 'y', next: nx };
+  return { k: 'done', t: 'ครั้งถัดไป ' + hm(nx), pill: 'g', next: nx };
+}
+function queuedFor(it) { var q = lsGet(QK, []), n = 0, at = 0; for (var i = 0; i < q.length; i++) if (q[i].part === it.part && q[i].key === it.key) { n++; at = Math.max(at, q[i].ct); } return { n: n, at: at }; }
+function specTxt(it) {
+  if (it.kind === 'attr') return 'OK / NG · ' + it.n + ' ชิ้น';
+  var a = [];
+  if (it.lsl != null) a.push('LSL ' + fmt(it.lsl)); if (it.nom != null) a.push('Nom ' + fmt(it.nom)); if (it.usl != null) a.push('USL ' + fmt(it.usl));
+  return a.join(' · ') + ' · n = ' + it.n;
+}
+function typeTxt(t) { return t === 'xbar' ? 'X̄-R' : t === 'imr' ? 'I-MR' : 'p-Chart'; }
+function recPaint() {
+  var my = ST.my; if (!my) return;
+  var now = Date.now(), items = my.items || [], parts = my.parts || [];
+  if (!ST.part || !parts.some(function (p) { return p.part === ST.part; })) ST.part = parts.length ? parts[0].part : '';
+  var alerts = (my.alerts || []).filter(function (a) { return !a.act; }), nDue = 0, nLate = 0, nDone = 0, i;
+  for (i = 0; i < items.length; i++) { var d = dueOf(items[i], now); if (d.k === 'due') nDue++; else if (d.k === 'late') nLate++; else nDone++; }
+  var h = '';
+  if (my.ro) h += '<div class="note warn">สิทธิ์ใช้งานของโรงงานหมดอายุ — ดูได้อย่างเดียว บันทึกผลไม่ได้ แจ้งหัวหน้างาน</div>';
+  h += '<div class="sum"><div><small>ถึงเวลาตรวจ</small><b style="color:var(--blue)">' + nDue + '</b></div><div><small>เลยกำหนด</small><b style="color:var(--orange)">' + nLate + '</b></div><div><small>ตรวจแล้วตามรอบ</small><b style="color:var(--green-d)">' + nDone + '</b></div><div><small>ฉันบันทึกวันนี้</small><b>' + (my.mine || 0) + '</b></div></div>';
+  var q = lsGet(QK, []);
+  if (q.length) h += '<div class="note warn row"><span class="grow">📶 มีผลตรวจรอส่ง ' + q.length + ' รายการ (บันทึกไว้ในเครื่องแล้ว) — จะส่งเองเมื่อออนไลน์</span><button class="btn sm warn" type="button" onclick="flushQueue(true)">ส่งตอนนี้</button></div>';
+  if (alerts.length) {
+    h += '<div class="alerts-box"><h3 style="color:var(--red)">⚠️ ต้องระบุสิ่งที่ทำ ' + alerts.length + ' รายการ</h3>';
+    alerts.slice(0, 8).forEach(function (a) {
+      var it = findItem(a.part, a.key);
+      h += '<div class="al"><div class="t"><b>' + esc(it ? it.charName : a.key) + '</b><small>' + esc(a.detail) + ' · ' + hm(a.at) + '</small></div><button class="btn sm bad" type="button" onclick="actOpen(' + jq(a.id) + ')">ระบุสิ่งที่ทำ</button></div>';
+    });
+    h += '</div>';
+  }
+  if (parts.length > 1) { h += '<div class="chips">'; parts.forEach(function (p) { h += '<button type="button" class="' + (p.part === ST.part ? 'on' : '') + '" onclick="ST.part=' + jq(p.part) + ';recPaint()">' + esc(p.part) + (p.name ? ' · ' + esc(p.name) : '') + '</button>'; }); h += '</div>'; }
+  else if (parts.length === 1) h += '<h1 style="margin-top:6px">' + esc(parts[0].part) + ' <span class="muted" style="font-size:18px;font-weight:500">' + esc(parts[0].name || '') + '</span></h1>';
+  var list = items.filter(function (x) { return x.part === ST.part; }), lastProc = null;
+  if (!items.length) h += '<div class="empty">ยังไม่มีจุดตรวจที่คุณรับผิดชอบ<br><small>ให้หัวหน้าส่งจุดตรวจจาก Control Plan หรือกำหนดกระบวนการให้คุณ</small></div>';
+  list.forEach(function (it) {
+    if (it.procId !== lastProc) { if (lastProc !== null) h += '</div>'; lastProc = it.procId; h += '<div class="proc"><b>' + esc(it.procNo ? it.procNo + ' · ' : '') + esc(it.procName) + '</b><span>' + esc(it.machine || '') + '</span></div><div class="items">'; }
+    var d = dueOf(it, now), al = (my.alerts || []).filter(function (a) { return a.part === it.part && a.key === it.key && !a.act; }).length, qd = queuedFor(it).n, ls = it.last;
+    h += '<button type="button" class="it ' + (al ? 'alert' : d.k) + '" onclick="entryOpen(' + jq(it.part) + ',' + jq(it.key) + ')"><div class="h"><b>' + esc(it.charName) + '</b>' + (it.cls ? '<span class="pill p">' + esc(it.cls) + '</span>' : '') + '</div>' +
+      '<div class="meta"><span>' + esc(specTxt(it)) + '</span></div>' +
+      '<div class="meta"><span class="pill ' + d.pill + '">' + esc(d.t) + '</span><span class="pill">ทุก ' + it.freqHr + ' ชม.</span><span class="pill">' + typeTxt(it.type) + '</span>' + (it.today ? '<span class="pill">วันนี้ ' + it.today + ' รอบ</span>' : '') + (qd ? '<span class="pill y">รอส่ง ' + qd + '</span>' : '') + (al ? '<span class="pill r">⚠️ ' + al + '</span>' : '') + '</div>' +
+      (ls ? '<div class="last">ล่าสุด ' + hm(ls.at) + ' · ' + esc(ls.vals.join(', ')) + (ls.oos ? ' · <b style="color:var(--red)">หลุดสเปก</b>' : '') + (ls.rules ? ' · <b style="color:var(--orange)">' + esc(ls.rules) + '</b>' : '') + ' · ' + esc(ls.by) + '</div>' : '') + '</button>';
+  });
+  if (lastProc !== null) h += '</div>';
+  h += '<p class="foot">อัปเดต ' + hm(my.now) + ' · <a href="#" onclick="recLoad();return false">รีเฟรช</a></p>';
+  $('app').innerHTML = h; netPaint();
+}
+function findItem(part, key) { var a = (ST.my && ST.my.items) || []; for (var i = 0; i < a.length; i++) if (a[i].part === part && a[i].key === key) return a[i]; return null; }
+
+/* ---------- กรอกผลตรวจ ---------- */
+function sheetOpen(h) { $('pane').innerHTML = '<div class="grab"></div>' + h; $('sheet').className = 'sheet on'; $('pane').scrollTop = 0; }
+function sheetClose() { if (ST.lockSheet) { toast('เลือกสิ่งที่ทำตาม Reaction Plan ก่อน'); return; } $('sheet').className = 'sheet'; if (ST.mode === 'rec') recPaint(); }
+function entryOpen(part, key) {
+  var it = findItem(part, key); if (!it) return;
+  if (ST.my && ST.my.ro) { toast('สิทธิ์หมดอายุ — บันทึกผลไม่ได้'); return; }
+  ST.entry = { it: it, vals: [], disp: [] };
+  var n = Math.max(1, Math.min(30, it.n || 1)), h = '<div class="sh-h"><div class="grow"><small class="muted">' + esc((it.procNo ? it.procNo + ' · ' : '') + it.procName) + '</small><b>' + esc(it.charName) + '</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div>';
+  if (it.kind === 'attr') h += '<div class="spec"><div><small>ชนิด</small><b>OK / NG</b></div><div><small>จำนวนตรวจ</small><b>' + n + '</b></div><div><small>แผนภูมิ</small><b>p</b></div></div>';
+  else h += '<div class="spec"><div><small>LSL</small><b>' + fmt(it.lsl) + '</b></div><div><small>Nominal</small><b>' + fmt(it.nom) + '</b></div><div><small>USL</small><b>' + fmt(it.usl) + '</b></div></div>';
+  if (it.method || it.tool) h += '<div class="muted" style="font-size:14px">วิธีตรวจ: ' + esc([it.method, it.tool].filter(Boolean).join(' · ')) + '</div>';
+  h += '<div class="vals" id="eVals">';
+  for (var i = 0; i < n; i++) {
+    if (it.kind === 'attr') h += '<div class="vbox" id="vb' + i + '"><small>ชิ้นที่ ' + (i + 1) + '</small><div class="okng"><button type="button" class="o" onclick="setAttr(' + i + ',\'OK\')">OK</button><button type="button" class="n" onclick="setAttr(' + i + ',\'NG\')">NG</button></div><div class="disp hide" id="dp' + i + '"></div></div>';
+    else h += '<div class="vbox" id="vb' + i + '"><small>ค่าที่ ' + (i + 1) + '</small><input id="v' + i + '" inputmode="decimal" autocomplete="off" enterkeyhint="' + (i < n - 1 ? 'next' : 'done') + '" oninput="valIn(' + i + ')" onkeydown="valKey(event,' + i + ')"><div class="disp hide" id="dp' + i + '"></div></div>';
+  }
+  h += '</div>';
+  if (it.kind === 'attr') h += '<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" type="button" onclick="allOK()">ทุกชิ้น OK</button></div>';
+  h += '<label class="field"><span>หมายเหตุ (ถ้ามี)</span><input class="inp" id="eNote" maxlength="300"></label>' +
+    '<div class="row"><button class="btn ghost" type="button" onclick="sheetClose()">ยกเลิก</button><button class="btn pri lg grow" type="button" id="eSave" onclick="entrySave()">บันทึก + ดูแผนภูมิ</button></div>' +
+    '<div id="eOut"></div>';
+  sheetOpen(h);
+  if (it.kind !== 'attr') setTimeout(function () { try { $('v0').focus(); } catch (e) { } }, 220);
+}
+function valKey(e, i) { if (e.key === 'Enter') { e.preventDefault(); var nx = $('v' + (i + 1)); if (nx) nx.focus(); else entrySave(); } }
+function isNg(it, v) { if (it.kind === 'attr') return v === 'NG'; var n = num(v); return n !== null && ((it.lsl != null && n < it.lsl) || (it.usl != null && n > it.usl)); }
+function valIn(i) {
+  var it = ST.entry.it, el = $('v' + i), v = el.value.replace(/[^0-9.\-]/g, ''); if (v !== el.value) el.value = v;
+  ST.entry.vals[i] = v; var n = num(v);
+  $('vb' + i).className = 'vbox' + (v === '' || n === null ? '' : (isNg(it, v) ? ' ng' : ' ok'));
+  dispPaint(i);
+}
+function setAttr(i, v) {
+  var e = ST.entry; e.vals[i] = e.vals[i] === v ? '' : v;
+  var b = $('vb' + i); b.className = 'vbox' + (e.vals[i] === 'OK' ? ' ok' : e.vals[i] === 'NG' ? ' ng' : '');
+  b.querySelector('.o').className = 'o' + (e.vals[i] === 'OK' ? ' on' : ''); b.querySelector('.n').className = 'n' + (e.vals[i] === 'NG' ? ' on' : '');
+  dispPaint(i);
+}
+function allOK() { var n = ST.entry.it.n; for (var i = 0; i < n; i++) if (ST.entry.vals[i] !== 'NG') { ST.entry.vals[i] = ''; setAttr(i, 'OK'); } }
+function dispPaint(i) {
+  var e = ST.entry, el = $('dp' + i), ng = isNg(e.it, e.vals[i]);
+  if (!ng) { e.disp[i] = ''; el.className = 'disp hide'; el.innerHTML = ''; return; }
+  el.className = 'disp'; el.innerHTML = '<button type="button" class="' + (e.disp[i] === 'R' ? 'on' : '') + '" onclick="setDisp(' + i + ',\'R\')">Rework</button><button type="button" class="' + (e.disp[i] === 'S' ? 'on' : '') + '" onclick="setDisp(' + i + ',\'S\')">Scrap</button>';
+}
+function setDisp(i, v) { ST.entry.disp[i] = ST.entry.disp[i] === v ? '' : v; dispPaint(i); }
+function entrySave() {
+  var e = ST.entry, it = e.it, vals = [], disp = [], any = false, n = it.n || 1, i;
+  for (i = 0; i < n; i++) { var v = e.vals[i] == null ? '' : String(e.vals[i]).trim(); if (it.kind !== 'attr' && v !== '' && num(v) === null) { toast('ค่าที่ ' + (i + 1) + ' ไม่ใช่ตัวเลข'); return; } vals.push(v); disp.push(e.disp[i] || ''); if (v !== '') any = true; }
+  if (!any) { toast(it.kind === 'attr' ? 'กดเลือก OK / NG อย่างน้อย 1 ชิ้น' : 'กรอกค่าที่วัดอย่างน้อย 1 ค่า'); return; }
+  var filled = vals.filter(function (x) { return x !== ''; }).length;
+  if (filled < n && !e.partialOk) { e.partialOk = true; toast('กรอก ' + filled + ' จาก ' + n + ' ค่า — กดบันทึกอีกครั้งเพื่อยืนยัน'); return; }
+  var vv = [], dd = [], hasD = false;
+  for (i = 0; i < vals.length; i++) if (vals[i] !== '') { vv.push(vals[i]); dd.push(disp[i]); if (disp[i]) hasD = true; }
+  var rec = { cid: cid(), part: it.part, key: it.key, vals: vv, note: ($('eNote').value || '').trim(), ct: Date.now() };
+  if (hasD) rec.disp = dd;
+  $('eSave').disabled = true; $('eSave').textContent = 'กำลังบันทึก…';
+  rcall('csRec', [[rec]]).then(function (v) {
+    var r = v.results[0];
+    if (!r.ok) { $('eSave').disabled = false; $('eSave').textContent = 'บันทึก + ดูแผนภูมิ'; toast(r.e, 4000); return; }
+    it.today = (it.today || 0) + 1; it.lastAt = rec.ct; it.last = { vals: vv, oos: r.oos, rules: (r.rules || []).join(','), at: rec.ct, by: (ST.rtok.u || {}).name };
+    if (ST.my) ST.my.mine = (ST.my.mine || 0) + 1;
+    (r.alerts || []).forEach(function (a) { ST.my.alerts.unshift({ id: a.id, part: it.part, key: it.key, kind: a.kind, detail: a.detail, at: rec.ct, act: '' }); });
+    resultShow(it, r, false);
+  }, function (err) {
+    if (err.auth) return;
+    if (err.net) { queueAdd(rec); var ng = 0; vv.forEach(function (x) { if (isNg(it, x)) ng++; }); resultShow(it, { oos: ng ? 1 : 0, rules: [], n: vv.length, ng: ng, alerts: [], reaction: ng ? it.reaction : '' }, true); return; }
+    $('eSave').disabled = false; $('eSave').textContent = 'บันทึก + ดูแผนภูมิ'; toast(err.message, 4000);
+  });
+}
+function resultShow(it, r, offline) {
+  var rules = r.rules || [], bad = r.oos, ooc = rules.length > 0, h = '', alerts = r.alerts || [];
+  var cls = offline && !bad ? 'wait' : bad ? 'bad' : ooc ? 'warn' : 'ok';
+  var big = bad ? '⛔' : ooc ? '⚠️' : offline ? '📶' : '✅';
+  var t1 = bad ? (it.kind === 'attr' ? 'พบ NG ' + r.ng + ' จาก ' + r.n + ' ชิ้น' : 'หลุดสเปก ' + r.ng + ' จาก ' + r.n + ' ค่า') : ooc ? 'ผิดปกติทางสถิติ' : 'ผ่าน — อยู่ในเกณฑ์';
+  var t2 = offline ? 'บันทึกไว้ในเครื่อง · จะส่งและตรวจกฎ R1–R4 เมื่อออนไลน์' : ooc ? rules.map(function (x) { return x + ' ' + RULE_TXT[x]; }).join(' · ') : 'บันทึกแล้ว ' + (r.tm || hm(Date.now())) + ' น.';
+  h += '<div class="result ' + cls + '"><span class="big">' + big + '</span><div><b>' + esc(t1) + '</b><small>' + esc(t2) + '</small></div></div>';
+  ST.lockSheet = false;
+  if (alerts.length || (offline && bad)) {
+    h += '<div class="react"><h3>Reaction Plan</h3><div style="font-size:15.5px">' + esc(r.reaction || it.reaction || 'ปฏิบัติตามมาตรฐานการจัดการของไม่ได้มาตรฐาน และแจ้งหัวหน้างาน') + '</div>';
+    if (alerts.length) {
+      ST.lockSheet = true; ST.actFor = alerts.map(function (a) { return a.id; }); ST.actSel = {};
+      h += '<div style="margin-top:10px;font-weight:600">ทำอะไรไปแล้ว? (เลือกได้หลายข้อ — ต้องระบุก่อนทำต่อ)</div><div class="acts" id="aChips">' + ACTS.map(function (a, i) { return '<button type="button" onclick="actTog(' + i + ',this)">' + esc(a) + '</button>'; }).join('') + '</div>' +
+        '<input class="inp" id="aOther" placeholder="อื่น ๆ / รายละเอียด (เช่น กักไว้ 40 ชิ้น)" maxlength="200"><button class="btn bad blk" style="margin-top:10px" type="button" id="aGo" onclick="actSave()">ยืนยันสิ่งที่ทำ</button>';
+    } else h += '<div class="note warn" style="margin-bottom:0">ออฟไลน์ — แจ้งหัวหน้างานด้วยตัวเอง ระบบจะสร้างการแจ้งเตือนเมื่อส่งข้อมูลได้</div>';
+    h += '</div>';
+  }
+  h += '<div id="eChart">' + (r.chart ? '' : offline ? '' : '<div class="chartbox"><div class="empty">กำลังโหลดแผนภูมิ…</div></div>') + '</div>';
+  h += '<div class="row" style="margin-top:10px"><button class="btn ghost grow" type="button" id="eAgain" onclick="entryOpen(' + jq(it.part) + ',' + jq(it.key) + ')"' + (ST.lockSheet ? ' disabled' : '') + '>บันทึกรอบใหม่</button><button class="btn pri grow" type="button" id="eNext" onclick="nextItem(' + jq(it.part) + ',' + jq(it.key) + ')"' + (ST.lockSheet ? ' disabled' : '') + '>จุดถัดไป →</button></div>';
+  $('eOut').innerHTML = h;
+  var form = $('eVals'); if (form) { form.style.opacity = '.55'; form.style.pointerEvents = 'none'; }
+  $('eSave').parentNode.className = 'hide';
+  if (r.chart) chartInto($('eChart'), r.chart, r.id);
+  else if (!offline) rcall('csChart', [it.part, it.key]).then(function (c) { chartInto($('eChart'), c, r.id); }, function () { $('eChart').innerHTML = ''; });
+  setTimeout(function () { var o = $('eOut'); if (o && o.scrollIntoView) o.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+}
+function actTog(i, b) { ST.actSel[i] = !ST.actSel[i]; b.className = ST.actSel[i] ? 'on' : ''; }
+function actText() { var a = []; for (var k in ST.actSel) if (ST.actSel[k]) a.push(ACTS[k]); var o = ($('aOther') || {}).value; if (o && o.trim()) a.push(o.trim()); return a.join(' · '); }
+function actSave() {
+  var t = actText(); if (!t) { toast('เลือกหรือพิมพ์สิ่งที่ทำอย่างน้อย 1 ข้อ'); return; }
+  $('aGo').disabled = true;
+  var ids = ST.actFor.slice(), p = Promise.resolve();
+  ids.forEach(function (id) { p = p.then(function () { return rcall('csAct', [id, t]); }); });
+  p.then(function () {
+    ids.forEach(function (id) { (ST.my.alerts || []).forEach(function (a) { if (a.id === id) a.act = t; }); });
+    ST.lockSheet = false; $('aGo').textContent = '✓ บันทึกสิ่งที่ทำแล้ว'; $('aChips').style.pointerEvents = 'none';
+    $('eAgain').disabled = false; $('eNext').disabled = false; toast('บันทึกสิ่งที่ทำแล้ว — แจ้งหัวหน้าในระบบแล้ว');
+  }, function (e) { $('aGo').disabled = false; toast(e.message); });
+}
+function actOpen(id) {
+  var a = null; (ST.my.alerts || []).forEach(function (x) { if (x.id === id) a = x; }); if (!a) return;
+  var it = findItem(a.part, a.key) || { charName: a.key, reaction: '' };
+  ST.actFor = [id]; ST.actSel = {}; ST.lockSheet = false;
+  sheetOpen('<div class="sh-h"><div class="grow"><small class="muted">การแจ้งเตือน · ' + hm(a.at) + '</small><b>' + esc(it.charName) + '</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div>' +
+    '<div class="note bad">' + esc(a.detail) + '</div><div class="react"><h3>Reaction Plan</h3><div>' + esc(it.reaction || 'ปฏิบัติตามมาตรฐาน และแจ้งหัวหน้างาน') + '</div>' +
+    '<div style="margin-top:10px;font-weight:600">ทำอะไรไปแล้ว?</div><div class="acts" id="aChips">' + ACTS.map(function (x, i) { return '<button type="button" onclick="actTog(' + i + ',this)">' + esc(x) + '</button>'; }).join('') + '</div>' +
+    '<input class="inp" id="aOther" placeholder="อื่น ๆ / รายละเอียด" maxlength="200"><button class="btn bad blk" style="margin-top:10px" type="button" id="aGo" onclick="actSaveOne()">ยืนยันสิ่งที่ทำ</button></div>' +
+    '<span id="eAgain"></span><span id="eNext"></span>');
+}
+function actSaveOne() { var t = actText(); if (!t) { toast('เลือกหรือพิมพ์สิ่งที่ทำอย่างน้อย 1 ข้อ'); return; } $('aGo').disabled = true; rcall('csAct', [ST.actFor[0], t]).then(function () { (ST.my.alerts || []).forEach(function (a) { if (a.id === ST.actFor[0]) a.act = t; }); $('sheet').className = 'sheet'; recPaint(); toast('บันทึกสิ่งที่ทำแล้ว'); }, function (e) { $('aGo').disabled = false; toast(e.message); }); }
+function nextItem(part, key) {
+  var list = ((ST.my && ST.my.items) || []).filter(function (x) { return x.part === part; }), now = Date.now(), i, idx = -1;
+  for (i = 0; i < list.length; i++) if (list[i].key === key) idx = i;
+  for (i = 1; i <= list.length; i++) { var c = list[(idx + i) % list.length]; var d = dueOf(c, now); if (c.key !== key && d.k !== 'done') { entryOpen(c.part, c.key); return; } }
+  $('sheet').className = 'sheet'; recPaint(); toast('✅ ตรวจครบทุกจุดที่ถึงเวลาแล้ว');
+}
+/* ---------- คิวออฟไลน์ ---------- */
+function queueAdd(rec) { var q = lsGet(QK, []); q.push(rec); lsSet(QK, q.slice(-500)); netPaint(); }
+function flushQueue(manual) {
+  var q = lsGet(QK, []); if (!q.length || ST.sending || !ST.rtok) { if (manual && !ST.rtok) toast('เข้าสู่ระบบก่อนส่งข้อมูล'); return; }
+  ST.sending = true;
+  rcall('csRec', [q.slice(0, 50)]).then(function (v) {
+    var done = {}, bad = [], alerts = 0;
+    v.results.forEach(function (r) { if (r.ok) { done[r.cid] = 1; alerts += (r.alerts || []).length; } else bad.push(r.e); });
+    var rest = lsGet(QK, []).filter(function (x) { return !done[x.cid]; });
+    if (bad.length) { rest = rest.filter(function (x) { return !v.results.some(function (r) { return r.cid === x.cid && !r.ok && !/เครือข่าย/.test(r.e); }); }); }
+    lsSet(QK, rest); ST.sending = false; netPaint();
+    toast('ส่งผลตรวจที่ค้างแล้ว ' + Object.keys(done).length + ' รายการ' + (alerts ? ' · มีแจ้งเตือน ' + alerts : '') + (bad.length ? ' · ส่งไม่ได้ ' + bad.length + ' (' + bad[0] + ')' : ''), 4500);
+    recLoad(); if (rest.length) setTimeout(flushQueue, 800);
+  }, function () { ST.sending = false; netPaint(); if (manual) toast('ยังส่งไม่ได้ — ยังไม่มีสัญญาณเครือข่าย'); });
+}
+setInterval(function () { if (ST.mode === 'rec' && navigator.onLine !== false) flushQueue(); }, 45000);
+
+/* =================================== แผนภูมิ (Canvas) =================================== */
+function chartInto(box, ch, hiId, opt) {
+  opt = opt || {};
+  if (!box || !ch) return;
+  var L = ch.lim || {}, st = L.state, it = ch.item || {}, cap = ch.cap || {};
+  var stTxt = st === 'locked' ? '<span class="pill g">🔒 เส้นควบคุมล็อกแล้ว</span>' : st === 'ready' ? '<span class="pill b">พร้อมล็อกเส้น (' + L.basisN + ' จุด)</span>' : st === 'trial' ? '<span class="pill y">เส้นชั่วคราว ' + L.basisN + '/' + ch.need + ' จุด</span>' : '<span class="pill">ยังไม่มีเส้น · ต้องมี ' + ch.minTrial + ' จุด (มี ' + (L.basisN || 0) + ')</span>';
+  var h = '<div class="chartbox"><div class="cap"><b style="color:var(--text)">' + typeTxt(ch.type) + (ch.type === 'xbar' ? ' (n=' + (L.n || it.n) + ')' : '') + '</b>' + stTxt + '</div><canvas class="cM"></canvas>';
+  if (ch.type !== 'p') h += '<div class="cap"><span>' + (ch.type === 'xbar' ? 'R Chart' : 'MR Chart') + '</span></div><canvas class="cR"></canvas>';
+  h += '<div class="cap">';
+  if (ch.type === 'p') h += '<span>p̄ ' + pct(L.cl) + '</span>';
+  else h += '<span>UCL ' + fmt(L.ucl) + ' · CL ' + fmt(L.cl) + ' · LCL ' + fmt(L.lcl) + '</span>';
+  if (cap && cap.cpk != null) h += '<span>Cpk <b style="color:' + (cap.cpk >= 1.33 ? 'var(--green-d)' : cap.cpk >= 1 ? 'var(--orange)' : 'var(--red)') + '">' + fmt(cap.cpk, 2) + '</b>' + (cap.ppk != null ? ' · Ppk ' + fmt(cap.ppk, 2) : '') + '</span>';
+  h += '<span>R2 ' + ch.runLen + ' จุด · R3 ' + ch.trendLen + ' จุด</span></div></div>';
+  box.innerHTML = h;
+  var cm = box.querySelector('.cM'), cr = box.querySelector('.cR'), H = opt.h || (window.innerWidth < 600 ? 210 : 250);
+  drawChart(cm, ch, 'main', hiId, H);
+  if (cr) drawChart(cr, ch, 'range', hiId, Math.round(H * 0.55));
+}
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawChart(cv, ch, which, hiId, H) {
+  var dpr = window.devicePixelRatio || 1, W = cv.clientWidth || cv.parentNode.clientWidth || 320;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  var pts = ch.pts || [], L = ch.lim || {}, isR = which === 'range', it = ch.item || {}, i;
+  var text = css('--text') || '#1d1d1f', muted = css('--muted') || '#888', line = css('--line') || '#ddd';
+  var padL = 52, padR = 62, padT = 12, padB = isR ? 18 : 30, w = W - padL - padR, h = H - padT - padB;
+  var vals = [], lim = [];
+  for (i = 0; i < pts.length; i++) { var v = isR ? pts[i].r : pts[i].v; if (v != null && isFinite(v)) vals.push(v); if (!isR && ch.type === 'p' && pts[i].u != null) { lim.push(pts[i].u); lim.push(pts[i].l); } }
+  var showLim = L.state && L.state !== 'none';
+  if (showLim) { if (isR) lim.push(L.rucl, L.rcl, L.rlcl); else if (ch.type !== 'p') lim.push(L.ucl, L.cl, L.lcl); else lim.push(L.cl); }
+  var spec = !isR && ch.type === 'imr' ? [it.lsl, it.usl] : [];
+  var all = vals.concat(lim).concat(spec).filter(function (x) { return x != null && isFinite(x); });
+  if (!vals.length) { g.fillStyle = muted; g.font = '14px ' + css('--font'); g.textAlign = 'center'; g.fillText('ยังไม่มีข้อมูล', W / 2, H / 2); return; }
+  var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all); if (ch.type === 'p' && !isR) lo = Math.min(lo, 0);
+  if (hi === lo) { hi += Math.abs(hi) * 0.05 || 1; lo -= Math.abs(lo) * 0.05 || 1; }
+  var pad = (hi - lo) * 0.12; hi += pad; lo -= pad; if ((isR || ch.type === 'p') && lo < 0) lo = 0;
+  var tdec = Math.max(0, Math.min(6, Math.ceil(-Math.log(Math.max((hi - lo) / 4, 1e-9)) / Math.LN10) + 1));
+  function X(k) { return padL + (pts.length < 2 ? w / 2 : k * w / (pts.length - 1)); }
+  function Y(v) { return padT + (hi - v) / (hi - lo) * h; }
+  g.font = '11px ' + (css('--font') || 'sans-serif');
+  g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted; g.textAlign = 'right';
+  for (i = 0; i <= 4; i++) { var yv = lo + (hi - lo) * i / 4, yy = Y(yv); g.globalAlpha = .55; g.beginPath(); g.moveTo(padL, yy); g.lineTo(W - padR, yy); g.stroke(); g.globalAlpha = 1; g.fillText(ch.type === 'p' && !isR ? (yv * 100).toFixed(Math.max(0, tdec - 2)) + '%' : yv.toFixed(tdec), padL - 6, yy + 4); }
+  function hline(v, col, dash, lbl) { if (v == null || !isFinite(v)) return; var y = Y(v); g.save(); g.strokeStyle = col; g.lineWidth = 1.6; g.setLineDash(dash || []); g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); g.restore(); g.fillStyle = col; g.textAlign = 'left'; g.font = '600 11px ' + css('--font'); g.fillText(lbl, W - padR + 12, y + 4); }
+  var red = '#ff3b30', green = '#30d158', blue = '#0a84ff', orange = '#ff9f0a';
+  if (spec.length) { hline(it.lsl, orange, [2, 3], 'LSL'); hline(it.usl, orange, [2, 3], 'USL'); }
+  if (showLim) {
+    if (isR) { hline(L.rucl, red, [6, 4], 'UCL'); hline(L.rcl, green, [], 'R̄'); if (L.rlcl > 0) hline(L.rlcl, red, [6, 4], 'LCL'); }
+    else if (ch.type === 'p') {
+      hline(L.cl, green, [], 'p̄');
+      g.save(); g.strokeStyle = red; g.lineWidth = 1.4; g.setLineDash([6, 4]);
+      ['u', 'l'].forEach(function (k) { g.beginPath(); var st = false; for (var j = 0; j < pts.length; j++) { var v = pts[j][k]; if (v == null) continue; var x0 = X(j) - (pts.length > 1 ? w / (pts.length - 1) / 2 : 0), x1 = X(j) + (pts.length > 1 ? w / (pts.length - 1) / 2 : 0); if (!st) { g.moveTo(Math.max(padL, x0), Y(v)); st = true; } else g.lineTo(Math.max(padL, x0), Y(v)); g.lineTo(Math.min(W - padR, x1), Y(v)); } g.stroke(); });
+      g.restore(); g.fillStyle = red; g.textAlign = 'left'; g.fillText('UCL', W - padR + 5, Y(pts[pts.length - 1].u) + 4);
+    } else { hline(L.ucl, red, [6, 4], 'UCL'); hline(L.cl, green, [], 'CL'); hline(L.lcl, red, [6, 4], 'LCL'); }
+  }
+  g.save(); g.strokeStyle = isR ? '#bf5af2' : blue; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); var started = false;
+  for (i = 0; i < pts.length; i++) { var vv = isR ? pts[i].r : pts[i].v; if (vv == null) { started = false; continue; } if (!started) { g.moveTo(X(i), Y(vv)); started = true; } else g.lineTo(X(i), Y(vv)); }
+  g.stroke(); g.restore();
+  for (i = 0; i < pts.length; i++) {
+    var p = pts[i], val = isR ? p.r : p.v; if (val == null) continue;
+    var fl = isR ? p.fr : p.f, bad = fl && fl.length, hiP = hiId && p.id === hiId, rad = hiP ? 6.5 : (pts.length > 80 ? 2.6 : 3.6);
+    g.beginPath(); g.arc(X(i), Y(val), rad, 0, Math.PI * 2);
+    g.fillStyle = bad ? red : (isR ? '#bf5af2' : blue); g.fill();
+    if (!isR && p.oos) { g.strokeStyle = orange; g.lineWidth = 2.5; g.beginPath(); g.arc(X(i), Y(val), rad + 3, 0, Math.PI * 2); g.stroke(); }
+    if (hiP) { g.strokeStyle = css('--card') || '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(i), Y(val), rad, 0, Math.PI * 2); g.stroke(); }
+    if (bad && !isR && (hiP || pts.length <= 40)) { g.fillStyle = red; g.font = '700 10px ' + css('--font'); g.textAlign = 'center'; g.fillText(fl.join(','), X(i), Y(val) - rad - 5); }
+  }
+  if (!isR) {
+    g.fillStyle = muted; g.font = '10.5px ' + css('--font'); g.textAlign = 'center';
+    var step = Math.max(1, Math.ceil(pts.length / Math.max(2, Math.floor(w / 70))));
+    for (i = 0; i < pts.length; i += step) g.fillText(String(pts[i].lbl || '').replace(/ #\d+$/, ''), X(i), H - 9);
+  }
+}
+function sparkSvg(v, lim) {
+  if (!v || v.length < 2) return '<span class="muted" style="font-size:12px">–</span>';
+  var all = v.concat(lim || []).filter(function (x) { return x != null && isFinite(x); }), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), W = 110, H = 30;
+  if (hi === lo) { hi += 1; lo -= 1; }
+  function X(i) { return 2 + i * (W - 4) / (v.length - 1); } function Y(x) { return 2 + (hi - x) / (hi - lo) * (H - 4); }
+  var d = '', s = '';
+  for (var i = 0; i < v.length; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v[i]).toFixed(1);
+  if (lim) { s += '<line x1="0" x2="' + W + '" y1="' + Y(lim[0]).toFixed(1) + '" y2="' + Y(lim[0]).toFixed(1) + '" stroke="#ff3b30" stroke-width="1" stroke-dasharray="3 2"/><line x1="0" x2="' + W + '" y1="' + Y(lim[2]).toFixed(1) + '" y2="' + Y(lim[2]).toFixed(1) + '" stroke="#ff3b30" stroke-width="1" stroke-dasharray="3 2"/>'; }
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '">' + s + '<path d="' + d + '" fill="none" stroke="#0a84ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="' + X(v.length - 1).toFixed(1) + '" cy="' + Y(v[v.length - 1]).toFixed(1) + '" r="2.6" fill="#0a84ff"/></svg>';
+}
+window.addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(function () { var b = $('eChart'); if (b && ST.lastChart) { } if (ST.mode === 'sup' && ST.tab === 'chart' && ST.chart) chartInto($('sChart'), ST.chart, null, { h: 300 }); }, 200); });
+
+/* =================================== หัวหน้า / เจ้าของ / ผู้ชม =================================== */
+var GIS = { ready: false, loading: false, want: null };
+function gisLoad(cb) {
+  if (GIS.ready) { cb(); return; } GIS.want = cb; if (GIS.loading) return; GIS.loading = true;
+  var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+  s.onload = function () { GIS.ready = true; if (GIS.want) GIS.want(); }; s.onerror = function () { var m = $('gMsg'); if (m) m.textContent = 'โหลดระบบล็อกอิน Google ไม่สำเร็จ — ตรวจสอบเครือข่าย'; };
+  document.head.appendChild(s);
+}
+function supStart() {
+  ST.mode = 'sup'; stopTimer();
+  if (ST.stok) { supSites(); return; }
+  supLogin('');
+}
+function supLogin(msg) {
+  ST.mode = 'sup'; stopTimer(); setTop('หัวหน้างาน / ผู้ชม', 'เข้าสู่ระบบด้วยบัญชี Google', false);
+  $('app').innerHTML = '<div class="login"><h1>หัวหน้างาน / ผู้ชม</h1><p class="muted" style="margin-top:0">ใช้บัญชี Google ที่มีสิทธิ์ PFMEA Suite (หัวหน้า) หรือที่เจ้าของโรงงานเพิ่มเป็นผู้ชม</p><div class="card" style="text-align:center">' +
+    '<div id="gBtn" style="display:flex;justify-content:center;min-height:44px"></div><div class="msg" id="gMsg">' + esc(msg || '') + '</div></div><p class="muted" style="text-align:center;font-size:14px;margin-top:16px"><a href="#" onclick="chooser();return false">กลับ</a></p></div>';
+  gisLoad(function () {
+    google.accounts.id.initialize({ client_id: CS_CONFIG.GOOGLE_CLIENT_ID, callback: onCred, auto_select: true, cancel_on_tap_outside: false, ux_mode: 'popup', itp_support: true });
+    google.accounts.id.renderButton($('gBtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'th', width: 280 });
+    try { google.accounts.id.prompt(); } catch (e) { }
+  });
+}
+function onCred(resp) {
+  var m = $('gMsg'); if (m) { m.style.color = 'var(--muted)'; m.textContent = 'กำลังตรวจสอบสิทธิ์…'; }
+  post('/api/login', { credential: resp && resp.credential }).then(function (j) {
+    ST.stok = { t: j.token, x: Date.now() + j.hours * 3600000 - 120000, e: j.email }; ssSet(SK, ST.stok); supSites();
+  }, function (e) { if (m) { m.style.color = ''; m.textContent = e.message; } });
+}
+function supSites() {
+  ST.mode = 'sup'; stopTimer(); setTop('Check Sheet Server', (ST.stok || {}).e || '', true);
+  $('app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  scall('csSites').then(function (v) {
+    ST.sup = v;
+    var want = Q.get('site'); if (want && v.sites.some(function (s) { return s.id === want; })) { Q.delete('site'); siteOpen(want); return; }
+    if (v.sites.length === 1 && !ST.backToList) { siteOpen(v.sites[0].id); return; }
+    var h = '<h1>โรงงาน / ไลน์ผลิต</h1><p class="muted" style="margin-top:0">' + esc(v.email) + (v.state === 'ro' ? ' · <b style="color:var(--orange)">สิทธิ์หมดอายุ — ดูได้อย่างเดียว</b>' : '') + '</p>';
+    if (!v.sites.length) h += '<div class="card"><h2>ยังไม่มีโรงงาน</h2><p class="muted">' + (v.canCreate ? 'สร้างโรงงานแรก แล้วตั้งผู้บันทึก (PIN) จากนั้นกด “ส่งจุดตรวจไปหน้างาน” ในเมนู Control Plan ของ PFMEA Suite' : 'บัญชีนี้ยังไม่ได้รับสิทธิ์ในโรงงานใด — ให้เจ้าของโรงงานเพิ่มอีเมลของคุณเป็นหัวหน้าหรือผู้ชม') + '</p></div>';
+    h += '<div class="sites">';
+    v.sites.forEach(function (s) { h += '<button class="site" type="button" onclick="siteOpen(' + jq(s.id) + ')"><span class="pill ' + (s.role === 'owner' ? 'p' : s.role === 'sup' ? 'b' : '') + '">' + roleTxt(s.role) + '</span><b>' + esc(s.name) + '</b><span class="muted">รหัสโรงงาน</span><span class="code">' + esc(s.code) + '</span></button>'; });
+    h += '</div>';
+    if (v.canCreate) h += '<div class="card" style="margin-top:18px"><h2>สร้างโรงงานใหม่</h2><div class="row"><input class="inp grow" id="nSite" placeholder="เช่น โรงงาน A · ไลน์กลึง 1" maxlength="80"><button class="btn pri" type="button" onclick="siteCreate()">สร้าง</button></div>' +
+      '<p class="muted" style="font-size:13.5px;margin:10px 0 0">โควตาผู้บันทึก: ' + (v.quota.rec ? v.quota.recUsed + ' / ' + v.quota.rec + ' คน' : 'ไม่จำกัด (ใช้อยู่ ' + v.quota.recUsed + ')') + (v.quota.parts ? ' · Part สูงสุด ' + v.quota.parts : '') + (v.quota.partAllow && v.quota.partAllow.length ? ' · Part ที่อนุญาต ' + esc(v.quota.partAllow.join(', ')) : '') + '</p></div>';
+    $('app').innerHTML = h;
+  }, function (e) { if (!e.auth) $('app').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function roleTxt(r) { return r === 'owner' ? 'เจ้าของ' : r === 'sup' ? 'หัวหน้า' : 'ผู้ชม'; }
+function siteCreate() { var n = $('nSite').value.trim(); if (!n) { toast('ตั้งชื่อโรงงาน'); return; } scall('csSiteSave', [{ name: n }]).then(function (v) { ST.sup = v; var s = v.sites.filter(function (x) { return x.name === n; }).pop(); toast('สร้างโรงงานแล้ว · รหัส ' + (s ? s.code : '')); if (s) siteOpen(s.id); else supSites(); }, function (e) { toast(e.message, 4000); }); }
+function siteOpen(id) {
+  var s = null; (ST.sup.sites || []).forEach(function (x) { if (x.id === id) s = x; }); if (!s) return;
+  ST.site = s; ST.tab = ST.tab || 'board'; if (s.role === 'view' && /^(users|set|exp)$/.test(ST.tab)) ST.tab = 'board';
+  setTop(s.name, roleTxt(s.role) + ' · รหัสโรงงาน ' + s.code + ' · ' + ((ST.stok || {}).e || ''), true);
+  supPaintShell(); tabGo(ST.tab);
+}
+function supPaintShell() {
+  var s = ST.site, tabs = [['board', 'แดชบอร์ด'], ['alerts', 'แจ้งเตือน'], ['chart', 'แผนภูมิ']];
+  if (s.role !== 'view') tabs.push(['users', 'ผู้บันทึก'], ['exp', 'ส่งออก']);
+  if (s.role === 'owner') tabs.push(['set', 'ตั้งค่า']);
+  var h = '<div class="row no-print" style="margin-top:14px"><button class="btn ghost sm" type="button" onclick="ST.backToList=1;supSites()">← โรงงานทั้งหมด</button><span class="grow"></span>' +
+    '<span class="muted" style="font-size:13px">ลิงก์ผู้บันทึก</span><button class="btn tint sm" type="button" onclick="copyRecLink()">คัดลอก</button></div>' +
+    '<div class="tabs no-print" id="sTabs">' + tabs.map(function (t) { return '<button type="button" data-t="' + t[0] + '" onclick="tabGo(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div><div id="sBody"></div>';
+  $('app').innerHTML = h;
+}
+function recLink() { return location.href.replace(/[?#].*$/, '') + '?c=' + ST.site.code; }
+function copyRecLink() { var t = recLink(); try { navigator.clipboard.writeText(t).then(function () { toast('คัดลอกลิงก์แล้ว: ' + t, 3500); }, function () { prompt('ลิงก์สำหรับผู้บันทึก', t); }); } catch (e) { prompt('ลิงก์สำหรับผู้บันทึก', t); } }
+function tabGo(t) {
+  ST.tab = t; stopTimer();
+  var bs = document.querySelectorAll('#sTabs button'); for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-t') === t ? 'on' : '';
+  $('sBody').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  if (t === 'board') { boardLoad(); ST.timer = setInterval(function () { if (!$('sheet').classList.contains('on')) boardLoad(true); }, 30000); }
+  else if (t === 'alerts') alertsLoad();
+  else if (t === 'chart') chartTab();
+  else if (t === 'users') usersLoad();
+  else if (t === 'exp') expTab();
+  else if (t === 'set') setTab();
+}
+function stopTimer() { if (ST.timer) clearInterval(ST.timer); ST.timer = 0; }
+
+/* ---------- แดชบอร์ด ---------- */
+function boardLoad(quiet) {
+  var d = ST.boardDay || todayStr();
+  scall('csBoard', [ST.site.id, d]).then(function (v) { ST.board = v; ST.parts = v; boardPaint(); }, function (e) { if (!quiet && !e.auth) $('sBody').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function itemStatus(it, isToday, now) {
+  if (it.noAct || (it.alerts && it.todayOos)) return { c: 'r', t: 'มีแจ้งเตือน' };
+  if (it.alerts) return { c: 'y', t: 'แจ้งเตือนค้าง' };
+  if (!isToday) return it.today ? { c: 'g', t: 'มีผลตรวจ' } : { c: '', t: 'ไม่มีผลตรวจ' };
+  if (!it.today) return { c: 'b', t: 'ยังไม่ตรวจวันนี้' };
+  if (now > it.lastAt + it.freqHr * 3600000) return { c: 'y', t: 'เลยกำหนด' };
+  return { c: 'g', t: 'ตามรอบ' };
+}
+function limPill(it) { return it.limState === 'locked' ? '<span class="pill g">🔒 ล็อก</span>' : it.limState === 'ready' ? '<span class="pill b">พร้อมล็อก</span>' : it.limState === 'trial' ? '<span class="pill y">ชั่วคราว ' + it.basisN + '/25</span>' : '<span class="pill">' + (it.basisN || 0) + '/8</span>'; }
+function boardPaint() {
+  var v = ST.board, d = v.day, isToday = d === todayStr(), now = Date.now(), items = v.items || [], i;
+  var nT = 0, nLate = 0, nAl = 0, nLow = 0;
+  items.forEach(function (it) { var s = itemStatus(it, isToday, now); if (it.today) nT++; if (s.t === 'เลยกำหนด' || s.t === 'ยังไม่ตรวจวันนี้') nLate++; nAl += it.alerts || 0; if (it.cap && it.cap.cpk != null && it.cap.cpk < 1.33) nLow++; });
+  var h = '<div class="row" style="margin-top:14px"><label class="field" style="margin:0"><span>วันที่</span><input class="inp" type="date" value="' + d + '" onchange="ST.boardDay=this.value;boardLoad()"></label><span class="grow"></span>' +
+    (v.ro ? '<span class="pill y">สิทธิ์หมดอายุ — ดูได้อย่างเดียว</span>' : '') + '<span class="muted" style="font-size:13px">อัปเดตอัตโนมัติทุก 30 วินาที · ' + hm(v.now) + '</span><button class="btn ghost sm no-print" type="button" onclick="window.print()">พิมพ์</button></div>';
+  h += '<div class="kpis"><div><small>จุดตรวจ</small><b>' + items.length + '</b></div><div><small>ตรวจแล้ว' + (isToday ? 'วันนี้' : '') + '</small><b style="color:var(--green-d)">' + nT + '</b></div><div><small>' + (isToday ? 'ยังไม่ตรวจ / เลยกำหนด' : 'ไม่มีผลตรวจ') + '</small><b style="color:var(--orange)">' + (isToday ? nLate : items.length - nT) + '</b></div><div><small>แจ้งเตือนเปิด</small><b style="color:var(--red)">' + nAl + '</b></div><div><small>Cpk &lt; 1.33</small><b style="color:var(--purple)">' + nLow + '</b></div></div>';
+  if (!items.length) h += '<div class="card"><h2>ยังไม่มีจุดตรวจ</h2><p class="muted" style="margin:0">เปิดโครงการใน PFMEA Suite → เมนู Control Plan → กด <b>ส่งจุดตรวจไปหน้างาน</b> แล้วเลือกโรงงานนี้</p></div>';
+  (v.parts || []).forEach(function (p) {
+    var list = items.filter(function (x) { return x.part === p.part; }); if (!list.length) return;
+    var sg = v.signs && v.signs[p.part];
+    h += '<div class="part"><div class="part-h"><h2>' + esc(p.part) + '</h2><span class="muted">' + esc(p.name || '') + ' · v' + p.ver + '</span><span class="grow"></span>' +
+      (sg ? '<span class="pill g">✓ ลงชื่อแล้ว · ' + esc(sg.by_email) + ' ' + hm(sg.at) + '</span>' : '') +
+      (ST.site.role !== 'view' && !v.ro ? '<button class="btn ' + (sg ? 'ghost' : 'ok') + ' sm no-print" type="button" onclick="signOpen(' + jq(p.part) + ')">' + (sg ? 'ลงชื่อใหม่' : 'ลงชื่อรับรองใบตรวจ') + '</button>' : '') + '</div>';
+    h += '<div class="tw"><table class="tbl"><thead><tr><th></th><th>จุดตรวจ</th><th class="hm">สเปก</th><th>' + (isToday ? 'วันนี้' : 'รอบ') + '</th><th class="hm">ล่าสุด</th><th>แนวโน้ม</th><th>เส้น</th><th>Cpk</th><th>แจ้งเตือน</th></tr></thead><tbody>';
+    list.forEach(function (it) {
+      var s = itemStatus(it, isToday, now), lp = it.lastPt;
+      h += '<tr class="click" onclick="chartGo(' + jq(it.part) + ',' + jq(it.key) + ')"><td><span class="dot ' + s.c + '" title="' + esc(s.t) + '"></span></td><td><b>' + esc(it.charName) + '</b><div class="muted" style="font-size:12.5px">' + esc((it.procNo ? it.procNo + ' · ' : '') + it.procName) + ' · ' + typeTxt(it.type) + ' · ' + esc(s.t) + '</div></td>' +
+        '<td class="hm muted" style="font-size:13px">' + esc(specTxt(it)) + '</td><td><b>' + (it.today || 0) + '</b>' + (it.todayOos ? ' <span class="pill r">หลุด ' + it.todayOos + '</span>' : '') + (it.todayOoc ? ' <span class="pill y">ผิดปกติ ' + it.todayOoc + '</span>' : '') + '</td>' +
+        '<td class="hm" style="font-size:13px">' + (lp ? (it.type === 'p' ? pct(lp.v) : fmt(lp.v)) + ' <span class="muted">' + esc(lp.lbl) + '</span>' + ((lp.f || []).length ? ' <b style="color:var(--red)">' + esc(lp.f.join(',')) + '</b>' : '') : '–') + '</td>' +
+        '<td>' + sparkSvg(it.spark, it.sparkLim) + '</td><td>' + limPill(it) + '</td><td>' + (it.cap && it.cap.cpk != null ? '<b style="color:' + (it.cap.cpk >= 1.33 ? 'var(--green-d)' : it.cap.cpk >= 1 ? 'var(--orange)' : 'var(--red)') + '">' + fmt(it.cap.cpk, 2) + '</b>' : '–') + '</td>' +
+        '<td>' + (it.alerts ? '<span class="pill ' + (it.noAct ? 'r' : 'y') + '">' + it.alerts + (it.noAct ? ' · รอระบุ ' + it.noAct : '') + '</span>' : '<span class="muted">–</span>') + '</td></tr>';
+    });
+    h += '</tbody></table></div></div>';
+  });
+  if ((v.byUser || []).length) h += '<div class="card" style="margin-top:14px"><h3>ผู้บันทึก' + (isToday ? 'วันนี้' : '') + '</h3><div class="row">' + v.byUser.map(function (u) { return '<span class="pill b">' + esc(u.user_name) + ' · ' + u.c + ' รอบ</span>'; }).join('') + '</div></div>';
+  $('sBody').innerHTML = h;
+}
+function signOpen(part) {
+  sheetOpen('<div class="sh-h"><div class="grow"><small class="muted">' + esc(ST.board.day) + '</small><b>ลงชื่อรับรองใบตรวจ · ' + esc(part) + '</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div>' +
+    '<p class="muted">ยืนยันว่าได้ทบทวนผลตรวจประจำวัน และปิดการแจ้งเตือนครบแล้ว</p><label class="field"><span>หมายเหตุ</span><input class="inp" id="sgNote" maxlength="200"></label>' +
+    '<label class="chk"><input type="checkbox" id="sgForce"> ลงชื่อทั้งที่ยังมีรายการค้าง (ระบบจะบันทึกจำนวนที่ค้างไว้)</label>' +
+    '<button class="btn ok lg blk" type="button" onclick="signDo(' + jq(part) + ')">ลงชื่อ</button>');
+}
+function signDo(part) { scall('csSign', [ST.site.id, { part: part, day: ST.board.day, note: $('sgNote').value, force: $('sgForce').checked }]).then(function () { $('sheet').className = 'sheet'; toast('ลงชื่อรับรองแล้ว'); boardLoad(); }, function (e) { toast(e.message, 4500); }); }
+
+/* ---------- แผนภูมิ ---------- */
+function chartGo(part, key) { ST.sel = { part: part, key: key }; tabGo('chart'); }
+function chartTab() {
+  var go = function () {
+    var items = (ST.parts && ST.parts.items) || [];
+    if (!items.length) { $('sBody').innerHTML = '<div class="empty">ยังไม่มีจุดตรวจ</div>'; return; }
+    if (!ST.sel || !items.some(function (x) { return x.part === ST.sel.part && x.key === ST.sel.key; })) ST.sel = { part: items[0].part, key: items[0].key };
+    var o = '', lp = null;
+    items.forEach(function (it) { if (it.part !== lp) { if (lp !== null) o += '</optgroup>'; o += '<optgroup label="' + esc(it.part) + '">'; lp = it.part; } o += '<option value="' + esc(it.part + '§' + it.key) + '"' + (it.part === ST.sel.part && it.key === ST.sel.key ? ' selected' : '') + '>' + esc((it.procNo ? it.procNo + ' · ' : '') + it.charName) + '</option>'; });
+    o += '</optgroup>';
+    ST.cRange = ST.cRange || { n: 60, from: '', to: '' };
+    $('sBody').innerHTML = '<div class="card" style="margin-top:14px"><div class="g3"><label class="field"><span>จุดตรวจ</span><select class="inp" id="cSel" onchange="var a=this.value.split(\'§\');ST.sel={part:a[0],key:a.slice(1).join(\'§\')};chartLoad()">' + o + '</select></label>' +
+      '<label class="field"><span>จำนวนจุดล่าสุด</span><select class="inp" id="cN" onchange="ST.cRange.n=+this.value;chartLoad()">' + [30, 60, 120, 250, 500].map(function (n) { return '<option' + (n === ST.cRange.n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+      '<div class="g2"><label class="field"><span>ตั้งแต่</span><input class="inp" type="date" value="' + esc(ST.cRange.from) + '" onchange="ST.cRange.from=this.value;chartLoad()"></label><label class="field"><span>ถึง</span><input class="inp" type="date" value="' + esc(ST.cRange.to) + '" onchange="ST.cRange.to=this.value;chartLoad()"></label></div></div></div>' +
+      '<div id="sChart"></div><div id="sLim"></div><div id="sPts"></div>';
+    chartLoad();
+  };
+  if (ST.parts) go(); else scall('csParts', [ST.site.id]).then(function (v) { ST.parts = v; go(); }, function (e) { $('sBody').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function chartLoad() {
+  $('sChart').innerHTML = '<div class="chartbox"><div class="empty">กำลังโหลด…</div></div>';
+  scall('csChart', [ST.site.id, ST.sel.part, ST.sel.key, ST.cRange]).then(function (c) { ST.chart = c; chartPaint(); }, function (e) { $('sChart').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function chartPaint() {
+  var c = ST.chart, it = c.item, L = c.lim, cap = c.cap || {}, canLock = ST.site.role !== 'view' && (ST.parts.tools || {}).lock && !ST.parts.ro;
+  var h = '<div class="card" style="margin:12px 0"><div class="row"><div class="grow"><small class="muted">' + esc(it.part + ' · ' + (it.procNo ? it.procNo + ' · ' : '') + it.procName) + '</small><h2 style="margin:2px 0">' + esc(it.charName) + '</h2><span class="muted" style="font-size:14px">' + esc(specTxt(it)) + ' · ทุก ' + it.freqHr + ' ชม.</span></div></div>';
+  if (it.reaction) h += '<div class="note" style="margin-bottom:0"><b>Reaction Plan:</b> ' + esc(it.reaction) + '</div>';
+  h += '</div>';
+  $('sChart').innerHTML = h + '<div id="sCv"></div>';
+  chartInto($('sCv'), c, null, { h: 300 });
+  var l = '<div class="card" style="margin:12px 0"><h3>เส้นควบคุม</h3>';
+  if (L.state === 'locked') l += '<p style="margin:4px 0">🔒 ล็อกเมื่อ ' + new Date(L.at).toLocaleString('th-TH') + ' โดย ' + esc(L.by) + (L.manual ? ' · กำหนดค่าเอง' : ' · คำนวณจาก ' + L.basisN + ' จุด') + (L.reason ? ' · ' + esc(L.reason) : '') + '</p>';
+  else if (L.state === 'ready') l += '<p style="margin:4px 0">ครบ ' + L.basisN + ' จุดแล้ว — ตรวจดูว่าช่วงนี้กระบวนการปกติ แล้วกดล็อกเส้นเพื่อใช้เป็นเส้นควบคุมถาวร</p>';
+  else if (L.state === 'trial') l += '<p style="margin:4px 0">เส้นชั่วคราวจาก ' + L.basisN + ' จุด (แนะนำ 25 จุดก่อนล็อก) — ระบบยังตรวจกฎ R1–R4 ให้ระหว่างนี้</p>';
+  else l += '<p style="margin:4px 0">ยังไม่มีเส้น — ต้องมีอย่างน้อย ' + c.minTrial + ' จุดตั้งแต่เริ่มเส้น ' + (L.from ? '(เริ่มใหม่เมื่อ ' + new Date(L.from).toLocaleString('th-TH') + ')' : '') + '</p>';
+  if (cap.nVals) l += '<p class="muted" style="margin:6px 0;font-size:14px">ค่าเฉลี่ย ' + fmt(cap.mean) + ' · σ ภายใน ' + fmt(cap.sw) + ' · σ รวม ' + fmt(cap.s) + (cap.cp != null ? ' · Cp ' + fmt(cap.cp, 2) : '') + (cap.cpk != null ? ' · Cpk ' + fmt(cap.cpk, 2) : '') + (cap.pp != null ? ' · Pp ' + fmt(cap.pp, 2) : '') + (cap.ppk != null ? ' · Ppk ' + fmt(cap.ppk, 2) : '') + ' (จาก ' + cap.nVals + ' ค่าในช่วงที่แสดง)</p>';
+  if (canLock) {
+    l += '<div class="row" style="margin-top:8px">' + (L.state === 'ready' || L.state === 'trial' || L.state === 'locked' ? '<button class="btn ok" type="button" onclick="lockDo(\'auto\')">' + (L.state === 'locked' ? 'คำนวณและล็อกใหม่จากจุดแรก' : 'ล็อกเส้นจากข้อมูล') + '</button>' : '') +
+      '<button class="btn ghost" type="button" onclick="lockManual()">กำหนดค่าเอง</button><button class="btn ghost" type="button" onclick="lockReset()">เริ่มเส้นใหม่ตั้งแต่ตอนนี้</button></div>';
+  } else if (ST.site.role !== 'view') l += '<p class="muted" style="font-size:13.5px">การล็อก / เริ่มเส้นใหม่ไม่อยู่ในสิทธิ์ของบัญชีนี้</p>';
+  l += '</div>';
+  $('sLim').innerHTML = l;
+  var t = '<div class="tw"><table class="tbl"><thead><tr><th>เวลา</th><th>' + (c.type === 'p' ? 'p' : c.type === 'xbar' ? 'X̄' : 'ค่า') + '</th>' + (c.type !== 'p' ? '<th>' + (c.type === 'xbar' ? 'R' : 'MR') + '</th>' : '<th>NG / n</th>') + '<th>กฎ</th><th class="hm">ผู้บันทึก</th></tr></thead><tbody>';
+  c.pts.slice().reverse().forEach(function (p) {
+    t += '<tr><td>' + esc(p.lbl) + '</td><td' + (p.oos ? ' style="color:var(--red);font-weight:700"' : '') + '>' + (c.type === 'p' ? pct(p.v) : fmt(p.v)) + '</td><td>' + (c.type === 'p' ? p.ng + ' / ' + p.n : fmt(p.r)) + '</td><td>' + ((p.f || []).concat(p.fr || []).length ? '<b style="color:var(--red)">' + esc((p.f || []).concat(p.fr || []).join(', ')) + '</b>' : '<span class="muted">–</span>') + '</td><td class="hm">' + esc(p.by || '') + '</td></tr>';
+  });
+  $('sPts').innerHTML = t + '</tbody></table></div>';
+}
+function lockDo(mode, vals, reason) {
+  scall('csLock', [ST.site.id, { part: ST.sel.part, key: ST.sel.key, mode: mode, vals: vals, reason: reason }]).then(function (c) { ST.chart = c; $('sheet').className = 'sheet'; chartPaint(); ST.parts = null; toast(mode === 'reset' ? 'เริ่มเส้นใหม่แล้ว — ระบบจะคำนวณจากข้อมูลที่บันทึกต่อจากนี้' : 'ล็อกเส้นควบคุมแล้ว'); scall('csParts', [ST.site.id]).then(function (v) { ST.parts = v; }); }, function (e) { toast(e.message, 4500); });
+}
+function lockManual() {
+  var c = ST.chart, L = c.lim, p = c.type === 'p', f = function (k, lb, v) { return '<label class="field"><span>' + lb + '</span><input class="inp" id="lm_' + k + '" inputmode="decimal" value="' + (v == null ? '' : esc(v)) + '"></label>'; };
+  sheetOpen('<div class="sh-h"><div class="grow"><b>กำหนดเส้นควบคุมเอง</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div>' +
+    (p ? '<div class="g2">' + f('cl', 'p̄ (สัดส่วน 0–1)', L.cl) + '</div>' : '<div class="g3">' + f('ucl', 'UCL', L.ucl) + f('cl', 'CL', L.cl) + f('lcl', 'LCL', L.lcl) + '</div><div class="g3">' + f('rucl', 'UCL (' + (c.type === 'xbar' ? 'R' : 'MR') + ')', L.rucl) + f('rcl', 'CL (' + (c.type === 'xbar' ? 'R̄' : 'MR̄') + ')', L.rcl) + f('rlcl', 'LCL (' + (c.type === 'xbar' ? 'R' : 'MR') + ')', L.rlcl) + '</div>') +
+    '<label class="field"><span>เหตุผล (จำเป็น)</span><input class="inp" id="lm_reason" placeholder="เช่น ใช้ค่าจาก PPAP / Capability study"></label><button class="btn pri lg blk" type="button" onclick="lockManualDo()">ล็อกค่านี้</button>');
+}
+function lockManualDo() { var v = {}; ['ucl', 'cl', 'lcl', 'rucl', 'rcl', 'rlcl'].forEach(function (k) { var e = $('lm_' + k); if (e && e.value !== '') v[k] = e.value; }); lockDo('manual', v, $('lm_reason').value.trim()); }
+function lockReset() {
+  sheetOpen('<div class="sh-h"><div class="grow"><b>เริ่มเส้นควบคุมใหม่</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div><p class="muted">ใช้เมื่อกระบวนการเปลี่ยน (แม่พิมพ์ · วัตถุดิบ · ปรับปรุง Kaizen) — ข้อมูลเดิมยังอยู่ ระบบจะคำนวณเส้นจากจุดที่บันทึกต่อจากนี้</p>' +
+    '<label class="field"><span>เหตุผล (จำเป็น)</span><input class="inp" id="lr_reason"></label><button class="btn warn lg blk" type="button" onclick="lockDo(\'reset\',null,$(\'lr_reason\').value.trim())">เริ่มเส้นใหม่</button>');
+}
+
+/* ---------- แจ้งเตือน ---------- */
+function alertsLoad() {
+  ST.alSt = ST.alSt || 'open';
+  scall('csAlerts', [ST.site.id, { status: ST.alSt, limit: 300 }]).then(function (list) { ST.alerts = list; ST.alSel = {}; alertsPaint(); }, function (e) { $('sBody').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function alertsPaint() {
+  var list = ST.alerts || [], can = ST.site.role !== 'view';
+  var h = '<div class="row" style="margin-top:14px"><div class="tabs" style="margin:0">' + [['open', 'ยังเปิดอยู่'], ['closed', 'ปิดแล้ว'], ['all', 'ทั้งหมด']].map(function (t) { return '<button type="button" class="' + (ST.alSt === t[0] ? 'on' : '') + '" onclick="ST.alSt=\'' + t[0] + '\';alertsLoad()">' + t[1] + '</button>'; }).join('') + '</div><span class="grow"></span>' +
+    (can && ST.alSt !== 'closed' && list.length ? '<button class="btn ok sm" type="button" onclick="alClose()">ปิดรายการที่เลือก</button>' : '') + '</div>';
+  if (!list.length) h += '<div class="empty">ไม่มีการแจ้งเตือน' + (ST.alSt === 'open' ? 'ที่ยังเปิดอยู่ 🎉' : '') + '</div>';
+  else {
+    h += '<div class="tw" style="margin-top:12px"><table class="tbl"><thead><tr>' + (can ? '<th><input type="checkbox" onchange="alAll(this.checked)"></th>' : '') + '<th>เวลา</th><th>จุดตรวจ</th><th>เรื่อง</th><th class="hm">ค่า</th><th>สิ่งที่ผู้บันทึกทำ</th><th>สถานะ</th></tr></thead><tbody>';
+    list.forEach(function (a) {
+      h += '<tr>' + (can ? '<td>' + (a.status === 'open' ? '<input type="checkbox" class="alc" value="' + esc(a.id) + '">' : '') + '</td>' : '') + '<td style="white-space:nowrap">' + esc((a.day || '').slice(5) + ' ' + (a.tm || '')) + '</td><td><b>' + esc(a.char_name || a.key) + '</b><div class="muted" style="font-size:12.5px">' + esc(a.part + ' · ' + (a.proc_no || '') + ' ' + (a.proc_name || '')) + '</div></td>' +
+        '<td><span class="pill ' + (a.kind === 'oos' ? 'r' : 'y') + '">' + (a.kind === 'oos' ? 'หลุดสเปก' : 'ผิดปกติ') + '</span><div style="font-size:13px">' + esc(a.detail) + '</div></td><td class="hm" style="font-size:13px">' + esc((a.vals || []).join(', ')) + '<div class="muted">' + esc(a.user_name || '') + '</div></td>' +
+        '<td style="font-size:13.5px">' + (a.act ? esc(a.act) + '<div class="muted">' + esc(a.act_by) + ' ' + hm(a.act_at) + '</div>' : '<span class="pill r">ยังไม่ระบุ</span>') + '</td>' +
+        '<td style="font-size:13px">' + (a.status === 'open' ? '<span class="pill y">เปิด</span>' : '<span class="pill g">ปิด</span><div class="muted">' + esc(a.close_note) + ' · ' + esc(a.closed_by) + '</div>') + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  $('sBody').innerHTML = h;
+}
+function alAll(on) { var c = document.querySelectorAll('.alc'); for (var i = 0; i < c.length; i++) c[i].checked = on; }
+function alClose() {
+  var ids = []; var c = document.querySelectorAll('.alc'); for (var i = 0; i < c.length; i++) if (c[i].checked) ids.push(c[i].value);
+  if (!ids.length) { toast('เลือกรายการก่อน'); return; }
+  sheetOpen('<div class="sh-h"><div class="grow"><b>ปิดการแจ้งเตือน ' + ids.length + ' รายการ</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div><label class="field"><span>ผลการตรวจสอบ / การแก้ไข (จำเป็น)</span><textarea class="inp" id="acNote" placeholder="เช่น ตรวจสอบแล้ว เปลี่ยนมีดกลึง คัดแยกของ 40 ชิ้น ได้ NG 2"></textarea></label>' +
+    '<button class="btn ok lg blk" type="button" id="acGo">ปิดการแจ้งเตือน</button>');
+  $('acGo').onclick = function () { scall('csAlertClose', [ST.site.id, { ids: ids, note: $('acNote').value.trim() }]).then(function (v) { $('sheet').className = 'sheet'; toast('ปิดแล้ว ' + v.closed + ' รายการ'); alertsLoad(); }, function (e) { toast(e.message, 4000); }); };
+}
+
+/* ---------- ผู้บันทึก ---------- */
+function usersLoad() {
+  Promise.all([scall('csUsers', [ST.site.id]), ST.parts ? Promise.resolve(ST.parts) : scall('csParts', [ST.site.id])]).then(function (R) { ST.users = R[0]; ST.parts = R[1]; usersPaint(); }, function (e) { $('sBody').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function scopeTxt(sc) { if (!sc || !sc.length) return 'ทุกจุดตรวจ'; var names = {}; ((ST.parts && ST.parts.items) || []).forEach(function (it) { names[it.part + '|' + it.procId] = it.part + ' · ' + (it.procNo ? it.procNo + ' ' : '') + it.procName; }); return sc.map(function (x) { return names[x] || x; }).join(', '); }
+function usersPaint() {
+  var u = ST.users, h = '<div class="row" style="margin-top:14px"><div class="grow"><b>ผู้บันทึก ' + u.users.filter(function (x) { return x.active; }).length + ' คน</b><div class="muted" style="font-size:13.5px">โควตารวมทุกโรงงานของเจ้าของ: ' + (u.quota ? u.used + ' / ' + u.quota : 'ไม่จำกัด (ใช้อยู่ ' + u.used + ')') + '</div></div>' +
+    '<button class="btn pri" type="button" onclick="userEdit(null)">+ เพิ่มผู้บันทึก</button></div>';
+  h += '<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>ให้ผู้บันทึกเปิดลิงก์นี้บนมือถือ / แท็บเล็ต</b><div class="muted" style="font-size:14px;word-break:break-all">' + esc(recLink()) + '</div></div><span class="code">' + esc(ST.site.code) + '</span><button class="btn tint sm" type="button" onclick="copyRecLink()">คัดลอก</button></div></div>';
+  if (!u.users.length) h += '<div class="empty">ยังไม่มีผู้บันทึก</div>';
+  else {
+    h += '<div class="tw" style="margin-top:12px"><table class="tbl"><thead><tr><th>ชื่อ</th><th>รับผิดชอบ</th><th class="hm">เข้าใช้ล่าสุด</th><th>สถานะ</th><th></th></tr></thead><tbody>';
+    u.users.forEach(function (x) { h += '<tr><td><b>' + esc(x.name) + '</b></td><td style="font-size:13.5px">' + esc(scopeTxt(x.scope)) + '</td><td class="hm">' + (x.lastAt ? new Date(x.lastAt).toLocaleString('th-TH') : '–') + '</td><td>' + (!x.active ? '<span class="pill">ปิดใช้งาน</span>' : x.locked ? '<span class="pill r">ถูกล็อก (PIN ผิด)</span>' : '<span class="pill g">ใช้งาน</span>') + '</td><td><button class="btn ghost sm" type="button" onclick="userEdit(' + jq(x.id) + ')">แก้ไข</button></td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  $('sBody').innerHTML = h;
+}
+function userEdit(id) {
+  var x = null; (ST.users.users || []).forEach(function (u) { if (u.id === id) x = u; }); x = x || { name: '', scope: [], active: true };
+  var procs = {}, order = []; ((ST.parts && ST.parts.items) || []).forEach(function (it) { var k = it.part + '|' + it.procId; if (!procs[k]) { procs[k] = it.part + ' · ' + (it.procNo ? it.procNo + ' ' : '') + it.procName; order.push(k); } });
+  var parts = ((ST.parts && ST.parts.parts) || []).map(function (p) { return p.part; });
+  var sc = {}; (x.scope || []).forEach(function (k) { sc[k] = 1; });
+  var h = '<div class="sh-h"><div class="grow"><b>' + (id ? 'แก้ไขผู้บันทึก' : 'เพิ่มผู้บันทึก') + '</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div>' +
+    '<label class="field"><span>ชื่อ (ใช้ตอนเข้าสู่ระบบ)</span><input class="inp" id="uName" maxlength="60" value="' + esc(x.name) + '"></label>' +
+    '<label class="field"><span>' + (id ? 'PIN ใหม่ (เว้นว่าง = ใช้ PIN เดิม · ตั้งใหม่จะปลดล็อกด้วย)' : 'PIN (ตัวเลข 4–8 หลัก)') + '</span><input class="inp" id="uPin" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>' +
+    '<div class="field"><span>รับผิดชอบจุดตรวจ (ไม่เลือก = ทุกจุดตรวจในโรงงานนี้)</span><div class="card" style="padding:8px 14px;max-height:260px;overflow:auto">';
+  parts.forEach(function (p) { h += '<label class="chk"><input type="checkbox" class="usc" value="' + esc(p) + '"' + (sc[p] ? ' checked' : '') + '> <b>ทั้ง Part ' + esc(p) + '</b></label>'; order.filter(function (k) { return k.indexOf(p + '|') === 0; }).forEach(function (k) { h += '<label class="chk" style="padding-left:26px"><input type="checkbox" class="usc" value="' + esc(k) + '"' + (sc[k] ? ' checked' : '') + '> ' + esc(procs[k]) + '</label>'; }); });
+  if (!parts.length) h += '<div class="muted">ยังไม่มีจุดตรวจ — ตั้งภายหลังได้</div>';
+  h += '</div></div><label class="chk"><input type="checkbox" id="uAct"' + (x.active ? ' checked' : '') + '> เปิดใช้งาน</label>' +
+    '<button class="btn pri lg blk" type="button" onclick="userSave(' + (id ? jq(id) : 'null') + ')">บันทึก</button>';
+  sheetOpen(h);
+}
+function userSave(id) {
+  var sc = []; var c = document.querySelectorAll('.usc'); for (var i = 0; i < c.length; i++) if (c[i].checked) sc.push(c[i].value);
+  var pin = $('uPin').value.trim();
+  scall('csUserSave', [ST.site.id, { id: id, name: $('uName').value.trim(), pin: pin, scope: sc, active: $('uAct').checked }]).then(function (v) { ST.users = v; $('sheet').className = 'sheet'; usersPaint(); toast('บันทึกผู้บันทึกแล้ว' + (pin ? ' · แจ้ง PIN ให้ผู้บันทึก' : '')); }, function (e) { toast(e.message, 4500); });
+}
+
+/* ---------- ส่งออก ---------- */
+function expTab() {
+  var go = function () {
+    var parts = ((ST.parts && ST.parts.parts) || []), t = todayStr();
+    $('sBody').innerHTML = '<div class="card" style="margin-top:14px"><h2>ส่งออกใบตรวจ (Excel / CSV)</h2><div class="g3"><label class="field"><span>Part</span><select class="inp" id="xPart"><option value="">ทุก Part</option>' + parts.map(function (p) { return '<option>' + esc(p.part) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="field"><span>ตั้งแต่</span><input class="inp" type="date" id="xFrom" value="' + addDays(t, -6) + '"></label><label class="field"><span>ถึง</span><input class="inp" type="date" id="xTo" value="' + t + '"></label></div>' +
+      '<button class="btn pri" type="button" onclick="expDo()">ดาวน์โหลด CSV (เปิดด้วย Excel)</button>' + ((ST.parts.tools || {}).exp ? '' : '<div class="note warn">การส่งออกไม่อยู่ในสิทธิ์ของบัญชีนี้</div>') +
+      '<p class="muted" style="font-size:13.5px">นำผลเข้าโครงการ PFMEA ได้โดยตรง: เปิดโครงการ → เมนู Check Sheet → ประวัติการบันทึก → <b>ดึงผลจากหน้างาน</b></p></div>';
+  };
+  if (ST.parts) go(); else scall('csParts', [ST.site.id]).then(function (v) { ST.parts = v; go(); });
+}
+function csvCell(v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function expDo() {
+  scall('csExport', [ST.site.id, { part: $('xPart').value, from: $('xFrom').value, to: $('xTo').value }]).then(function (v) {
+    var mx = 0; v.rows.forEach(function (r) { mx = Math.max(mx, r.vals.length); });
+    var head = ['วันที่', 'เวลา', 'Part', 'กระบวนการ', 'ชื่อกระบวนการ', 'จุดตรวจ', 'Class', 'สเปก', 'LSL', 'USL'], i;
+    for (i = 1; i <= mx; i++) head.push('ค่า ' + i);
+    head = head.concat(['จำนวน', 'NG/หลุดสเปก', 'หลุดสเปก', 'กฎ SPC', 'การจัดการ NG', 'ผู้บันทึก', 'หมายเหตุ', 'เวอร์ชันแผน']);
+    var out = [head.map(csvCell).join(',')];
+    v.rows.forEach(function (r) { var row = [r.day, r.tm, r.part, r.proc_no, r.proc_name, r.char_name, r.cls, r.spec, r.lsl, r.usl]; for (i = 0; i < mx; i++) row.push(r.vals[i] == null ? '' : r.vals[i]); row = row.concat([r.n, r.ng, r.oos ? 'Y' : '', r.rules, (r.disp || []).filter(Boolean).join(' '), r.user_name, r.note, r.ver]); out.push(row.map(csvCell).join(',')); });
+    var blob = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'CheckSheet_' + (ST.site.code) + '_' + v.from + '_' + v.to + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('ส่งออก ' + v.rows.length + ' แถว');
+  }, function (e) { toast(e.message, 4500); });
+}
+
+/* ---------- ตั้งค่า (เจ้าของ) ---------- */
+function setTab() {
+  var s = ST.site, cfg = s.cfg || {}, vw = s.viewers || [];
+  var h = '<div class="card" style="margin-top:14px"><h2>ข้อมูลโรงงาน</h2><label class="field"><span>ชื่อโรงงาน / ไลน์ผลิต</span><input class="inp" id="stName" value="' + esc(s.name) + '" maxlength="80"></label>' +
+    '<label class="field"><span>หัวหน้างาน (อีเมล Google บรรทัดละ 1 · ต้องมีสิทธิ์ PFMEA Suite + เครื่องมือ csServer)</span><textarea class="inp" id="stSups">' + esc((s.sups || []).join('\n')) + '</textarea></label></div>' +
+    '<div class="card" style="margin-top:12px"><h2>ผู้ชม (ลูกค้า / Auditor) — ดูแดชบอร์ดและแผนภูมิอย่างเดียว</h2><p class="muted" style="margin-top:0;font-size:14px">อีเมล หรือ @โดเมน · วันหมดอายุ (เว้นว่าง = ไม่หมด) · Part ที่ดูได้ (เช่น EV-1* · เว้นว่าง = ทุก Part)</p><div id="stVw"></div><button class="btn tint sm" type="button" onclick="vwAdd()">+ เพิ่มผู้ชม</button></div>' +
+    '<div class="card" style="margin-top:12px"><h2>กฎตรวจจับ (ค่าเริ่มต้นของ Part ใหม่)</h2><div class="g2"><label class="field"><span>R2 จุดต่อเนื่องด้านเดียว (5–12)</span><input class="inp" id="stRun" type="number" min="5" max="12" value="' + (cfg.runLen || 7) + '"></label><label class="field"><span>R3 แนวโน้มต่อเนื่อง (5–10)</span><input class="inp" id="stTr" type="number" min="5" max="10" value="' + (cfg.trendLen || 6) + '"></label></div><p class="muted" style="font-size:13.5px;margin:0">Part ที่ส่งจาก PFMEA ใช้ค่าตามหน้าตั้งค่าของโครงการ</p></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn pri lg" type="button" onclick="setSave()">บันทึกการตั้งค่า</button><span class="grow"></span><button class="btn ghost" type="button" onclick="auditOpen()">ประวัติการใช้งาน</button><button class="btn bad" type="button" onclick="siteCloseAsk()">ปิดโรงงานนี้</button></div>';
+  $('sBody').innerHTML = h; ST.vw = vw.map(function (x) { return { m: x.m, x: x.x, parts: (x.parts || []).join(', '), note: x.note || '' }; }); vwPaint();
+}
+function vwPaint() { $('stVw').innerHTML = ST.vw.map(function (v, i) { return '<div class="vw"><input class="inp" placeholder="อีเมล หรือ @โดเมน" value="' + esc(v.m) + '" oninput="ST.vw[' + i + '].m=this.value"><input class="inp" type="date" value="' + esc(v.x) + '" oninput="ST.vw[' + i + '].x=this.value"><input class="inp" placeholder="Part (EV-1*)" value="' + esc(v.parts) + '" oninput="ST.vw[' + i + '].parts=this.value"><button class="x" type="button" onclick="ST.vw.splice(' + i + ',1);vwPaint()">✕</button></div>'; }).join('') || '<div class="muted" style="margin-bottom:8px">ยังไม่มีผู้ชม</div>'; }
+function vwAdd() { ST.vw.push({ m: '', x: '', parts: '' }); vwPaint(); }
+function setSave() {
+  var o = { id: ST.site.id, name: $('stName').value.trim(), sups: $('stSups').value.split(/[\s,;]+/).filter(Boolean), viewers: ST.vw.filter(function (v) { return v.m.trim(); }).map(function (v) { return { m: v.m.trim(), x: v.x, parts: v.parts }; }), cfg: { runLen: $('stRun').value, trendLen: $('stTr').value } };
+  scall('csSiteSave', [o]).then(function (v) { ST.sup = v; v.sites.forEach(function (s) { if (s.id === ST.site.id) ST.site = s; }); setTop(ST.site.name, roleTxt(ST.site.role) + ' · รหัสโรงงาน ' + ST.site.code, true); setTab(); toast('บันทึกการตั้งค่าแล้ว'); }, function (e) { toast(e.message, 4500); });
+}
+function siteCloseAsk() {
+  sheetOpen('<div class="sh-h"><div class="grow"><b>ปิดโรงงาน ' + esc(ST.site.name) + '</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div><p>ผู้บันทึกจะเข้าใช้ไม่ได้ และโรงงานจะหายจากรายการ (ข้อมูลยังเก็บอยู่ในฐานข้อมูล — ติดต่อผู้ดูแลหากต้องการเปิดคืน)</p><label class="field"><span>พิมพ์รหัสโรงงาน ' + esc(ST.site.code) + ' เพื่อยืนยัน</span><input class="inp" id="scc"></label><button class="btn bad lg blk" type="button" onclick="siteCloseDo()">ปิดโรงงาน</button>');
+}
+function siteCloseDo() { if ($('scc').value.trim().toUpperCase() !== ST.site.code) { toast('รหัสไม่ตรง'); return; } scall('csSiteSave', [{ id: ST.site.id, del: true }]).then(function (v) { ST.sup = v; $('sheet').className = 'sheet'; ST.backToList = 1; supSites(); toast('ปิดโรงงานแล้ว'); }, function (e) { toast(e.message); }); }
+function auditOpen() {
+  scall('csAudit', [ST.site.id]).then(function (list) {
+    sheetOpen('<div class="sh-h"><div class="grow"><b>ประวัติการใช้งาน (300 รายการล่าสุด)</b></div><button class="x" type="button" onclick="sheetClose()">✕</button></div><div class="tw"><table class="tbl"><tbody>' + list.map(function (a) { return '<tr><td style="white-space:nowrap;font-size:13px">' + new Date(a.at).toLocaleString('th-TH') + '</td><td style="font-size:13px">' + esc(a.actor) + '</td><td style="font-size:13px"><b>' + esc(a.action) + '</b> ' + esc(a.detail) + '</td></tr>'; }).join('') + '</tbody></table></div>');
+  }, function (e) { toast(e.message); });
+}
+
+start();
+</script>
+</body>
+</html>
